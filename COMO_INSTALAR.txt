@@ -1,0 +1,13 @@
+USOHospital12OCTUBRE · Limpi en una web con contraseña
+
+Hace falta la contraseña que te han dado. Sin ella la app no abre los convenios, el pliego ni las tablas.
+
+En el iPhone:
+1. Abre el enlace en Safari.
+2. Escribe la contraseña y pulsa Entrar.
+3. Pulsa Compartir y «Añadir a pantalla de inicio».
+4. Ábrela una vez con internet. Después puedes abrirla sin conexión, pero tendrás que escribir la contraseña otra vez.
+
+En Android, abre el enlace en Chrome y usa «Añadir a la pantalla de inicio».
+
+«Cerrar sesión» borra de la memoria lo que se había abierto.

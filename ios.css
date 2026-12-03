@@ -1,0 +1,35 @@
+/* ConvenioH12octubre · iPhone: muesca y barra de inicio */
+html{height:100%}
+body{
+  padding-top:env(safe-area-inset-top,0px);
+  padding-left:env(safe-area-inset-left,0px);
+  padding-right:env(safe-area-inset-right,0px);
+  padding-bottom:calc(104px + env(safe-area-inset-bottom,0px));
+}
+body::before{
+  content:"";
+  position:fixed;
+  top:0;left:0;right:0;
+  height:env(safe-area-inset-top,0px);
+  background:#D7191A;
+  z-index:30;
+  pointer-events:none;
+}
+#tabs{
+  padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));
+  padding-left:calc(8px + env(safe-area-inset-left,0px));
+  padding-right:calc(8px + env(safe-area-inset-right,0px));
+}
+#toast{bottom:calc(106px + env(safe-area-inset-bottom,0px))}
+.askbar{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.michint{
+  margin:10px 4px 0;
+  padding:10px 12px;
+  border-radius:14px;
+  background:#FFFFFF;
+  color:#2B2A28;
+  font:700 20px/1.25 var(--bc);
+  border:2px solid #D7191A;
+  text-align:center;
+}
+.hero .michint{background:#FFFFFF;position:relative;z-index:1}

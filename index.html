@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="USOHospital12OCTUBRE">
+<meta name="theme-color" content="#D7191A">
+<meta name="copyright" content="© 2026 Oliver Soria Rubio. Todos los derechos reservados.">
+<meta name="robots" content="noindex,nofollow">
+<title>USOHospital12OCTUBRE</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="ios.css">
+<link rel="stylesheet" href="lock.css">
+</head><body>
+<div id="lock" class="lockscr">
+  <div class="lockbox">
+    <img class="locklogo" src="uso-logo.jpg" alt="USO">
+    <h1>USOHospital12OCTUBRE</h1>
+    <p class="lockname">Asistente Limpi</p>
+    <p class="locktxt">Esta página está protegida. Escribe la contraseña para entrar. Solo pueden usarla las personas que la tengan.</p>
+    <form id="lockform" autocomplete="on">
+      <label class="locklab" for="pw">Contraseña</label>
+      <input id="pw" name="password" type="password" autocomplete="current-password" enterkeyhint="go" required>
+      <button type="submit" id="lockbtn" class="lockbtn">Entrar</button>
+    </form>
+    <p id="lockerr" class="lockerr" hidden>La contraseña no es correcta. No se ha abierto ningún dato.</p>
+  </div>
+</div>
+<main id="app" hidden></main>
+<nav id="tabs" hidden></nav>
+<div id="toast"></div>
+<script src="icons_base.js"></script>
+<script src="icons.js"></script>
+<script src="engine.js"></script>
+<script src="lock.js"></script>
+<script src="sw-register.js"></script>
+</body></html>

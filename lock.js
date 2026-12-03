@@ -1,0 +1,137 @@
+/* USOHospital12OCTUBRE · desbloqueo AES-GCM. La clave no se guarda. */
+'use strict';
+const VAULT_URL='vault.json';
+
+function b64ToU8(s){
+  const bin=atob(s);
+  const u=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i);
+  return u;
+}
+function u8ToB64(u){
+  let s='';const n=u.length;
+  for(let i=0;i<n;i++) s+=String.fromCharCode(u[i]);
+  return btoa(s);
+}
+
+async function deriveKey(password, salt, iter){
+  const enc=new TextEncoder();
+  const base=await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    {name:'PBKDF2', salt, iterations:iter, hash:'SHA-256'},
+    base,
+    {name:'AES-GCM', length:256},
+    false,
+    ['decrypt']
+  );
+}
+
+async function decryptVault(password, vault){
+  if(!vault||vault.kdf!=='PBKDF2-SHA256'||!vault.iter||vault.iter<600000) throw new Error('vault');
+  const salt=b64ToU8(vault.salt);
+  const iv=b64ToU8(vault.iv);
+  const ct=b64ToU8(vault.ct);
+  const key=await deriveKey(password, salt, vault.iter);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM', iv}, key, ct);
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
+function forgetKeyMaterial(){
+  /* nothing persisted: password stays only in the input, which we clear */
+}
+
+function setErr(on){
+  const e=document.getElementById('lockerr');
+  if(!e)return;
+  e.hidden=!on;
+}
+
+function loadScript(src){
+  return new Promise((res,rej)=>{
+    const s=document.createElement('script');
+    s.src=src;s.onload=()=>res();s.onerror=()=>rej(new Error('script '+src));
+    document.body.appendChild(s);
+  });
+}
+
+window.limpiCerrar=function(){
+  try{
+    if(window.TABLAS_USO){
+      Object.keys(window.TABLAS_USO).forEach(k=>{try{URL.revokeObjectURL(window.TABLAS_USO[k])}catch(e){}});
+    }
+  }catch(e){}
+  window.CONV=undefined;
+  window.TABLAS_USO=undefined;
+  try{sessionStorage.clear()}catch(e){}
+  location.reload();
+};
+
+async function unlock(password){
+  const res=await fetch(VAULT_URL, {cache:'force-cache'});
+  if(!res.ok) throw new Error('vault-fetch');
+  const vault=await res.json();
+  let payload;
+  try{
+    payload=await decryptVault(password, vault);
+  }catch(err){
+    const e=new Error('bad-password');
+    throw e;
+  }
+  if(!payload||typeof payload.dataJs!=='string'||payload.dataJs.indexOf('window.CONV=')!==0){
+    throw new Error('bad-payload');
+  }
+  /* inject decrypted convenios in memory only */
+  (0,eval)(payload.dataJs);
+  if(!window.CONV||!window.CONV.docs) throw new Error('no-conv');
+  window.TABLAS_USO={};
+  if(payload.images){
+    for(const [k,b64] of Object.entries(payload.images)){
+      const u=b64ToU8(b64);
+      const blob=new Blob([u], {type:'image/jpeg'});
+      window.TABLAS_USO[k]=URL.createObjectURL(blob);
+    }
+  }
+  await loadScript('app.js');
+  document.body.classList.add('unlocked');
+  const lock=document.getElementById('lock');
+  const app=document.getElementById('app');
+  const tabs=document.getElementById('tabs');
+  if(lock) lock.setAttribute('hidden','');
+  if(app) app.removeAttribute('hidden');
+  if(tabs) tabs.removeAttribute('hidden');
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  const form=document.getElementById('lockform');
+  const inp=document.getElementById('pw');
+  const btn=document.getElementById('lockbtn');
+  if(!form||!inp)return;
+  form.addEventListener('submit', async ev=>{
+    ev.preventDefault();
+    setErr(false);
+    const password=String(inp.value||'');
+    inp.value='';
+    if(!password){setErr(true);return}
+    btn.disabled=true;
+    const prev=btn.textContent;
+    btn.textContent='Abriendo…';
+    try{
+      await unlock(password);
+    }catch(err){
+      setErr(true);
+      /* ensure nothing from a failed attempt remains */
+      window.CONV=undefined;
+      window.TABLAS_USO=undefined;
+    }finally{
+      forgetKeyMaterial();
+      btn.disabled=false;
+      btn.textContent=prev;
+      inp.focus();
+    }
+  });
+  setTimeout(()=>inp.focus(),200);
+});
+
+/* exported for tests */
+window.limpiUnlock=unlock;
+window.limpiDecryptVault=decryptVault;

@@ -1,0 +1,5 @@
+Fuentes incluidas (sin conexión), con licencia SIL Open Font License 1.1 (uso libre, incluido comercial):
+- Anton — © The Anton Project Authors (Vernon Adams)
+- Barlow Condensed — © The Barlow Project Authors (Jeremy Tribby)
+- Press Start 2P — © 2012 The Press Start 2P Project Authors (Cody "CodeMan38" Boisclair)
+https://openfontlicense.org

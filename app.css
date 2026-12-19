@@ -168,7 +168,7 @@ mark{background:#D7191A;color:#1A1918;border-radius:4px;padding:0 2px;box-shadow
 /* ===== Paleta de 3 colores: azul marino #2B2A28 · blanco · turquesa #D7191A ===== */
 :root{--ink:#2B2A28;--blue:#2B2A28;--mut:#5A5755;--fer:#D7191A;--ferd:#A50F0E;--sec:#2B2A28;--secd:#1A1918;--s19:#5A5755;--s19d:#2B2A28}
 body{background:#F5F1F0;color:#2B2A28}
-.brand{color:#2B2A28;text-shadow:none;transform:none;font:400 30px/1.05 var(--an);letter-spacing:.5px;text-align:center;margin:8px 0 12px}
+.brand{color:#2B2A28;text-shadow:none;transform:none;font:400 26px/1.1 var(--an);letter-spacing:0;text-align:center;margin:8px 0 12px;overflow-wrap:anywhere}
 .vh h2,.qtitle{color:#2B2A28;text-shadow:none}
 .vh .bk{background:#2B2A28;border-bottom-color:#1A1918}
 .hero{background:#2B2A28;border-bottom:7px solid #1A1918;box-shadow:0 6px 14px #2B2A2840;padding:18px 16px}

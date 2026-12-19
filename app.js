@@ -31,11 +31,13 @@ let bzDraft='',bzMsg='',bzBusy=false,admCode='',adm={data:null,msg:'',busy:false
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const LS='convH12o';
-const st=Object.assign({v:'home',scope:'todo',fs:1,sound:true,voice:true,s19:false},JSON.parse(localStorage.getItem(LS)||'{}'));
+const _sv=(()=>{try{return JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){return {}}})();
+const st=Object.assign({v:'home',scope:'todo',fs:1,fsV:2,sound:true,voice:true,s19:false},_sv);
+if(_sv.fsV!==2||![1,1.15,1.3,1.45].includes(+st.fs)){st.fs=1;st.fsV=2;try{localStorage.setItem(LS,JSON.stringify({scope:st.scope,fs:1,fsV:2,sound:st.sound,voice:st.voice,s19:st.s19}))}catch(e){}}
 st.v='home';if(st.scope==='both')st.scope='todo';
 if(PANEL){st.voice=false;st.sound=false}   // en la burbuja Limpi no habla ni suena
 st.bubble=false;try{st.bubble=!!(AB&&AB.bubbleOn&&AB.bubbleOn())}catch(e){}   // lo guarda Android, no este fichero
-const save=()=>localStorage.setItem(LS,JSON.stringify({scope:st.scope,fs:st.fs,sound:st.sound,voice:st.voice,s19:st.s19}));
+const save=()=>localStorage.setItem(LS,JSON.stringify({scope:st.scope,fs:st.fs,fsV:2,sound:st.sound,voice:st.voice,s19:st.s19}));
 const BYID={};for(const dk in D)D[dk].arts.forEach((a,i)=>{BYID[a.id]={a,dk,i}});
 const BOCM={fer:'BOCM 10-01-2015',sec:'BOCM 24-09-2022',s19:'BOCM 23-03-2019',pli:'Portal de Contratación CM · BOCM 27-06-2023'};
 const bocmOf=(id)=>id&&BYID[id]&&BYID[id].a.num==='Revisión 2025'?'BOCM 03-03-2025':BYID[id].dk==='pli'?'exp. PA SER-7/2022, Portal de Contratación CM':BOCM[BYID[id].dk];
@@ -300,8 +302,8 @@ function markWideTables(){
 
 /* vc16: «Tamaño de letra» agranda TODA la letra de la app (y del panel de la burbuja). Antes --fs solo cambiaba algunos textos.
    Se usa zoom sobre #app, la barra de pestañas y los avisos; lo que ya llevaba var(--fs) se compensa para no agrandarlo dos veces. */
-function aplicarTamanoLetra(){const f=+st.fs||1;document.documentElement.style.setProperty('--fs','1');
- for(const sel of ['#app','#tabs','#toast']){const el=$(sel);if(el)el.style.zoom=(f===1?'':String(f))}}
+function aplicarTamanoLetra(){const f=[1,1.15,1.3,1.45].includes(+st.fs)?+st.fs:1;st.fs=f;document.documentElement.style.setProperty('--fs',String(f));
+ for(const sel of ['#app','#tabs','#toast']){const el=$(sel);if(el)el.style.zoom=''}}
 function render(){aplicarTamanoLetra();
  const v=cur.v,p=cur.p;let h='';
  if(v==='home')h=vHome();else if(v==='limpi')h=vLimpi();else if(v==='leer')h=vLeer(p);else if(v==='art')h=vArt(p);else if(v==='comp')h=vComp();else if(v==='topic')h=vTopic(p);else if(v==='tablas')h=vTablas();else if(v==='resumen')h=vResumen(p);else if(v==='mas')h=vMas();else if(v==='cred')h=vCred();else if(v==='buzon')h=vBuzon();else if(v==='admin')h=vAdmin();

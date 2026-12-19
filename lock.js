@@ -40,9 +40,12 @@ function forgetKeyMaterial(){
   /* nothing persisted: password stays only in the input, which we clear */
 }
 
-function setErr(on){
+const MSG_PW='La contraseña no es correcta. No se ha abierto ningún dato.';
+const MSG_NET='No hay conexión. No se ha podido abrir. Prueba cuando tengas internet.';
+function setErr(on,msg){
   const e=document.getElementById('lockerr');
   if(!e)return;
+  if(on) e.textContent=msg||MSG_PW;
   e.hidden=!on;
 }
 
@@ -67,9 +70,15 @@ window.limpiCerrar=function(){
 };
 
 async function unlock(password){
-  const res=await fetch(VAULT_URL, {cache:'force-cache'});
-  if(!res.ok) throw new Error('vault-fetch');
-  const vault=await res.json();
+  let vault;
+  try{
+    const res=await fetch(VAULT_URL, {cache:'no-cache'});
+    if(!res.ok) throw new Error('vault-fetch');
+    vault=await res.json();
+  }catch(err){
+    const e=new Error('no-net');e.code='no-net';
+    throw e;
+  }
   let payload;
   try{
     payload=await decryptVault(password, vault);
@@ -118,7 +127,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     try{
       await unlock(password);
     }catch(err){
-      setErr(true);
+      setErr(true, err&&err.code==='no-net'?MSG_NET:MSG_PW);
       /* ensure nothing from a failed attempt remains */
       window.CONV=undefined;
       window.TABLAS_USO=undefined;

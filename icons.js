@@ -30,14 +30,14 @@ const ICO=Object.assign({},ICO0,{
  table:S(`<rect x="3" y="5" width="26" height="22" rx="3" fill="#FFFFFF" ${K}/><path d="M3 11h26M3 17h26M3 22h26M12 5v22M21 5v22" stroke="#1A1918" stroke-width="1.4"/><rect x="3" y="5" width="26" height="6" rx="2" fill="#D7191A" ${K}/>`),
  old:S(`<path d="M6 4h16l4 4v20H6z" fill="#D7191A" ${K}/><path d="M10 12h12M10 16h12M10 20h8" stroke="#5A5755" stroke-width="2"/>`),
 });
-const LIMPI=`<svg viewBox="0 0 120 120" class="limpi" aria-label="Limpi"><defs><radialGradient id="lbG" cx="36%" cy="30%" r="72%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#D7191A"/><stop offset="1" stop-color="#D7191A"/></radialGradient></defs>
+const LIMPI=`<svg viewBox="0 0 120 120" class="limpi lp-viva" aria-label="Limpi"><defs><radialGradient id="lbG" cx="36%" cy="30%" r="72%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#D7191A"/><stop offset="1" stop-color="#D7191A"/></radialGradient></defs>
 <circle cx="40" cy="22" r="8" fill="#FBE3E2" stroke="#1A1918" stroke-width="2.5"/><circle cx="56" cy="15" r="10" fill="#FBE3E2" stroke="#1A1918" stroke-width="2.5"/><circle cx="71" cy="22" r="7" fill="#FBE3E2" stroke="#1A1918" stroke-width="2.5"/>
 <circle cx="54" cy="64" r="40" fill="url(#lbG)" stroke="#1A1918" stroke-width="3.2"/>
 <ellipse cx="38" cy="42" rx="11" ry="6.5" fill="#FFFFFF" opacity=".85" transform="rotate(-32 38 42)"/>
-<ellipse cx="42" cy="62" rx="7.5" ry="9.5" fill="#FFFFFF" stroke="#1A1918" stroke-width="2.6"/><circle cx="44" cy="64" r="4.4" fill="#1A1918"/><circle cx="45.6" cy="62" r="1.5" fill="#FFFFFF"/>
-<ellipse cx="64" cy="62" rx="7.5" ry="9.5" fill="#FFFFFF" stroke="#1A1918" stroke-width="2.6"/><circle cx="66" cy="64" r="4.4" fill="#1A1918"/><circle cx="67.6" cy="62" r="1.5" fill="#FFFFFF"/>
+<g class="lp-ojo lp-o1"><ellipse cx="42" cy="62" rx="7.5" ry="9.5" fill="#FFFFFF" stroke="#1A1918" stroke-width="2.6"/><circle cx="44" cy="64" r="4.4" fill="#1A1918"/><circle cx="45.6" cy="62" r="1.5" fill="#FFFFFF"/></g><path class="lp-feliz" d="M34.5 65 Q42 57 49.5 65" fill="none" stroke="#1A1918" stroke-width="3.2" stroke-linecap="round"/>
+<g class="lp-ojo lp-o2"><ellipse cx="64" cy="62" rx="7.5" ry="9.5" fill="#FFFFFF" stroke="#1A1918" stroke-width="2.6"/><circle cx="66" cy="64" r="4.4" fill="#1A1918"/><circle cx="67.6" cy="62" r="1.5" fill="#FFFFFF"/></g><path class="lp-feliz" d="M56.5 65 Q64 57 71.5 65" fill="none" stroke="#1A1918" stroke-width="3.2" stroke-linecap="round"/>
 <circle cx="32" cy="77" r="4.5" fill="#D7191A" opacity=".75"/><circle cx="74" cy="77" r="4.5" fill="#D7191A" opacity=".75"/>
-<path d="M44 78 Q54 90 64 78 Z" fill="#D7191A" stroke="#1A1918" stroke-width="2.6" stroke-linejoin="round"/><path d="M49 84 Q54 87 59 84" fill="none" stroke="#D7191A" stroke-width="2.4" stroke-linecap="round"/>
+<g class="lp-boca"><path d="M44 78 Q54 90 64 78 Z" fill="#D7191A" stroke="#1A1918" stroke-width="2.6" stroke-linejoin="round"/><path d="M49 84 Q54 87 59 84" fill="none" stroke="#D7191A" stroke-width="2.4" stroke-linecap="round"/></g><ellipse class="lp-habla" cx="54" cy="82" rx="9" ry="6" fill="#8E0E0F" stroke="#1A1918" stroke-width="2.4"/>
 <path d="M95 86 L110 104" stroke="#1A1918" stroke-width="10" stroke-linecap="round"/><path d="M95 86 L110 104" stroke="#D7191A" stroke-width="6" stroke-linecap="round"/>
 <circle cx="88" cy="76" r="14" fill="#FBE3E2" fill-opacity=".55" stroke="#1A1918" stroke-width="4.5"/><path d="M80 70 a9 9 0 0 1 8-4" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
 <path d="M16 34l2.6 5.4 5.4 2.6-5.4 2.6L16 50l-2.6-5.4L8 42l5.4-2.6z" fill="#D7191A" stroke="#1A1918" stroke-width="1.6" stroke-linejoin="round"/>

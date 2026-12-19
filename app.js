@@ -3,11 +3,38 @@
 const E=window.LimpiEngine;E.init(window.CONV);
 const D=window.CONV.docs,COMP=window.CONV.comp;
 const AB=window.Android||null;
+const PANEL=/[?&]panel=1/.test(location.search);   // burbuja flotante: panel compacto de Limpi
+if(PANEL)document.body.classList.add('panel');
+/* ── BUZÓN Y ENTRADAS ─────────────────────────────────────────────
+   Pega aquí la URL de la aplicación web de Google Apps Script (acaba en /exec).
+   Vacía = el buzón sale «aún no conectado» y no se manda ningún aviso.
+   El código de administrador NO va aquí: solo está en Google. */
+const BUZON_URL='';
+ICO.buzon='<svg viewBox="0 0 32 32"><path d="M9 7h14a6 6 0 0 1 6 6v10H3V13a6 6 0 0 1 6-6z" fill="#FFFFFF" stroke="#1A1918" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 7a6 6 0 0 1 6 6v10" fill="none" stroke="#1A1918" stroke-width="1.8"/><path d="M6 14h6" stroke="#1A1918" stroke-width="1.8" stroke-linecap="round"/><path d="M16 23v6" stroke="#1A1918" stroke-width="2.4" stroke-linecap="round"/><path d="M21 13V5h5v3h-5" fill="#D7191A" stroke="#1A1918" stroke-width="1.6" stroke-linejoin="round"/><path d="M18 16h8" stroke="#D7191A" stroke-width="2.2" stroke-linecap="round"/></svg>';
+const APP_ID='APK';
+function buzonOk(){return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(BUZON_URL)}
+let bzN=0;const bzCb={};
+window.buzonResp=function(id,status,text){const f=bzCb[id];if(f){delete bzCb[id];f(+status,String(text||''))}};
+function buzonPost(obj,ms){ms=ms||20000;return new Promise((res,rej)=>{if(!buzonOk())return rej(new Error('sin-url'));const body=JSON.stringify(obj);
+ const fin=(st,tx)=>{if(st>=200&&st<300){try{res(JSON.parse(tx))}catch(e){rej(new Error('red'))}}else rej(new Error('red'))};
+ if(AB&&AB.buzonPost){const id='b'+(++bzN);const to=setTimeout(()=>{if(bzCb[id]){delete bzCb[id];rej(new Error('red'))}},ms+3000);bzCb[id]=(st,tx)=>{clearTimeout(to);fin(st,tx)};try{AB.buzonPost(BUZON_URL,body,id)}catch(e){clearTimeout(to);delete bzCb[id];rej(new Error('red'))}return}
+ const ctl=window.AbortController?new AbortController():null;const to=setTimeout(()=>{try{ctl&&ctl.abort()}catch(e){}},ms);
+ fetch(BUZON_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body,redirect:'follow',cache:'no-store',signal:ctl?ctl.signal:undefined})
+  .then(r=>r.text().then(t=>{clearTimeout(to);fin(r.status,t)}),()=>{clearTimeout(to);rej(new Error('red'))})})}
+/* número al azar de esta instalación, solo para contar móviles distintos (no es personal) */
+function devId(){try{let d=localStorage.getItem('bzDev');if(!/^[a-f0-9]{32}$/.test(d||'')){const a=new Uint8Array(16);crypto.getRandomValues(a);d=[...a].map(x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('bzDev',d)}return d}catch(e){return ''}}
+function hoyStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+/* aviso anónimo de entrada: una vez al día, sin esperar respuesta; sin internet no pasa nada */
+function buzonPing(){try{if(!buzonOk())return;const dia=hoyStr();if(localStorage.getItem('bzPing')===dia)return;
+ buzonPost({accion:'entrada',app:APP_ID,dispositivo:devId()},15000).then(j=>{if(j&&j.ok)try{localStorage.setItem('bzPing',dia)}catch(e){}},()=>{})}catch(e){}}
+let bzDraft='',bzMsg='',bzBusy=false,admCode='',adm={data:null,msg:'',busy:false};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const LS='convH12o';
 const st=Object.assign({v:'home',scope:'todo',fs:1,sound:true,voice:true,s19:false},JSON.parse(localStorage.getItem(LS)||'{}'));
 st.v='home';if(st.scope==='both')st.scope='todo';
+if(PANEL){st.voice=false;st.sound=false}   // en la burbuja Limpi no habla ni suena
+st.bubble=false;try{st.bubble=!!(AB&&AB.bubbleOn&&AB.bubbleOn())}catch(e){}   // lo guarda Android, no este fichero
 const save=()=>localStorage.setItem(LS,JSON.stringify({scope:st.scope,fs:st.fs,sound:st.sound,voice:st.voice,s19:st.s19}));
 const BYID={};for(const dk in D)D[dk].arts.forEach((a,i)=>{BYID[a.id]={a,dk,i}});
 const BOCM={fer:'BOCM 10-01-2015',sec:'BOCM 24-09-2022',s19:'BOCM 23-03-2019',pli:'Portal de Contratación CM · BOCM 27-06-2023'};
@@ -20,30 +47,27 @@ let hist=[],cur={v:'home'},chat=[],lastRes=null;
 const sfx={};function snd(n){if(!st.sound)return;if(AB&&AB[n]){try{AB[n]()}catch(e){}return}try{(sfx[n]=sfx[n]||new Audio(n+'.ogg')).currentTime=0;sfx[n].play().catch(()=>{})}catch(e){}}
 /* Voz de Limpi: la del móvil, de mujer si la hay, con tono grave (elegida por el usuario) */
 const VOZ={pitch:0.6,rate:0.9};
-function pickEsVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang));return vs.find(v=>/female|mujer|helena|elvira|laura|lucia|m[oó]nica|paulina|sabina|isabela/i.test(v.name))||vs[0]||null}catch(e){return null}}
-function whenVoices(fn){let done=false;const go=()=>{if(done)return;done=true;fn()};try{if(speechSynthesis.getVoices().length){go();return}speechSynthesis.addEventListener('voiceschanged',go,{once:true});setTimeout(go,400)}catch(e){go()}}
+function ttsOk(){try{return AB&&AB.ttsAvailable&&AB.ttsAvailable()}catch(e){return false}}
 function speak(t){if(!st.voice||!t)return;const clean=t.replace(/[«»“”"]/g,'').replace(/\//g,' ');
-  whenVoices(()=>{try{const v=pickEsVoice();const u=new SpeechSynthesisUtterance(clean);if(v){u.voice=v;u.lang=v.lang||'es-ES'}else u.lang='es-ES';u.pitch=VOZ.pitch;u.rate=VOZ.rate;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}})}
-function stopSpeak(){try{speechSynthesis.cancel()}catch(e){}}
-function recOk(){try{return !!(window.SpeechRecognition||window.webkitSpeechRecognition)}catch(e){return false}}
-function micBtn(){return recOk()?`<button type="button" class="bm" data-mic="1" aria-label="Hablar">${ICO.mic}</button>`:''}
-function micHint(){return recOk()?'':`<p class="michint">En el iPhone puedes dictar con el micrófono del teclado.</p>`}
-try{speechSynthesis.getVoices()}catch(e){}
+  if(ttsOk()){try{AB.speakWith?AB.speakWith(clean,VOZ.pitch,VOZ.rate,'mujer'):AB.speak(clean)}catch(e){}return}
+  try{const vs=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang));const v=vs.find(v=>/female|mujer|helena|elvira|laura|lucia|monica|paulina|sabina/i.test(v.name))||vs[0];if(!v)return;const u=new SpeechSynthesisUtterance(clean);u.voice=v;u.lang=v.lang;u.pitch=VOZ.pitch;u.rate=VOZ.rate;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function stopSpeak(){try{AB&&AB.stopSpeak&&AB.stopSpeak()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
 function toast(t){const x=$('#toast');x.textContent=t;x.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>x.style.display='none',3200)}
 /* navegación */
-function go(v,p,noPush){stopSpeak();if(!noPush&&(cur.v!==v||JSON.stringify(cur.p)!==JSON.stringify(p)))hist.push(cur);cur={v,p};st.v=v;render();window.scrollTo(0,0)}
+function go(v,p,noPush){stopSpeak();if(v!=='admin'||cur.v!=='admin'){admCode='';adm={data:null,msg:'',busy:false}}if(!noPush&&(cur.v!==v||JSON.stringify(cur.p)!==JSON.stringify(p)))hist.push(cur);cur={v,p};st.v=v;render();window.scrollTo(0,0)}
 window.mcBack=function(){if(hist.length){cur=hist.pop();st.v=cur.v;render();return '1'}if(cur.v!=='home'){cur={v:'home'};render();return '1'}return '0'};
-const TABS=[['home','home','INICIO'],['limpi','LIMPI','LIMPI'],['leer','book','LEER'],['comp','scale','COMPARAR']];
-function tabs(){$('#tabs').innerHTML=TABS.map(([v,ic,l])=>`<button data-tab="${v}" class="${(cur.v===v||(v==='leer'&&cur.v==='art')||(v==='comp'&&cur.v==='topic'))?'on':''}"><i>${ic==='LIMPI'?LIMPI:ICO[ic]}</i>${l}</button>`).join('')}
+const TABS=[['home','home','INICIO'],['limpi','LIMPI','LIMPI'],['leer','book','LEER'],['buzon','buzon','BUZÓN']];
+function tabs(){$('#tabs').innerHTML=TABS.map(([v,ic,l])=>`<button data-tab="${v}" class="${(cur.v===v||(v==='leer'&&cur.v==='art'))?'on':''}"><i>${ic==='LIMPI'?LIMPI:ICO[ic]}</i>${l}</button>`).join('')}
 const head=(t,ic)=>`<div class="vh"><button class="bk" data-back="1" aria-label="Volver">${ICO.back}</button>${ic?`<span class="mini">${ic}</span>`:''}<h2>${t}</h2></div>`;
 const segH=()=>`<div class="seg">${[['fer','SERVEO'],['sec','Sector'],['pli','Pliego'],['todo','Todo']].map(([k,l])=>`<button data-sc="${k}" class="${st.scope===k?'on':''}">${l}</button>`).join('')}</div>`;
 function tile(go,cls,ic,tx,ex,wide){return `<button class="gl ${cls}${wide?' wide':''}" data-go="${go}"><span class="ic">${ICO[ic]}</span>${wide?'<span class="wt">':''}<span class="tx">${tx}</span><span class="ex">${ex}</span>${wide?'</span>':''}</button>`}
 /* INICIO */
 function vHome(){return `<div class="uso"><img src="uso-logo.jpg" alt="USO · Unión Sindical Obrera"></div><h1 class="brand">USOHospital12OCTUBRE</h1>
 <div class="hero"><div class="hrow">${LIMPI}<div><div class="tt">LIMPI</div><div class="st">Pregúntame lo que quieras de tu convenio o del pliego</div></div></div>
-<form class="hask" id="hask"><input id="hq" autocomplete="off" placeholder="Escribe tu pregunta…" enterkeyhint="search">${micBtn()}<button type="submit" class="bs" aria-label="Preguntar">${ICO.send}</button></form>${micHint()}
+<form class="hask" id="hask"><input id="hq" autocomplete="off" placeholder="Escribe tu pregunta…" enterkeyhint="search"><button type="button" class="bm" data-mic="1" aria-label="Hablar">${ICO.mic}</button><button type="submit" class="bs" aria-label="Preguntar">${ICO.send}</button></form>
 <div class="hex">Por ejemplo: <button data-q="¿Cuántos días de vacaciones tengo?">¿Cuántos días de vacaciones tengo?</button></div></div>
-<div class="grid2">${tile('leer:'+(st.scope==='pli'?'todo':st.scope),'','book','Leer','Los convenios, artículo a artículo')}${tile('leer:pli','pli','doc','Pliego','El contrato de limpieza del hospital')}${tile('comp','','scale','Comparar','SERVEO y Sector, tema a tema')}${tile('tablas','','table','Tablas','Sueldos, puestos y superficies')}</div>
+<div class="grid2">${tile('leer:'+(st.scope==='pli'?'todo':st.scope),'','book','Leer','Los convenios, artículo a artículo')}${tile('leer:pli','pli','doc','Pliego','El contrato de limpieza del hospital')}${tile('buzon','','buzon','Buzón','Tus ideas para la app, sin nombre')}${tile('tablas','','table','Tablas','Sueldos, puestos y superficies')}</div>
+${tile('resumen','pli','doc','Resumen / Pliegos','Funciones de limpieza, ropa sucia Ilunion, kilos y jaulas',true)}
 <button class="masb" data-go="mas"><i>${ICO.gear}</i>MÁS · ajustes, fuentes y créditos</button>`}
 /* LIMPI */
 const QUICK=['¿Cuántos días de vacaciones tengo?','¿Cómo pido los asuntos propios?','¿Qué cobro si estoy de baja?','¿Por qué cobro el festivo?','¿Dónde dice la jornada anual?','¿Qué permiso tengo si fallece un familiar?','¿Cómo funcionan los trienios?','¿Cuántas horas sindicales hay?'];
@@ -52,13 +76,14 @@ const quickList=()=>st.scope==='pli'?QPLI:st.scope==='todo'?[QUICK[0],QUICK[1],Q
 function vLimpi(){const greet=`¡Hola! Soy <b>Limpi</b>. Pregúntame lo que necesites y te digo <b>DÓNDE</b> lo pone, <b>CÓMO</b> se aplica y <b>POR QUÉ</b>, copiando el texto del convenio o del pliego.`;
  return `${head('Limpi',LIMPI)}${segH()}<div class="chat" id="chat"><div class="msg"><span class="av">${LIMPI}</span><div class="bub">${greet}</div></div>${chat.map(chatItem).join('')}</div>
  <div class="qtitle">PREGUNTAS RÁPIDAS</div><div class="quick">${quickList().map(q=>`<button data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
- ${micHint()}<form class="askbar" id="askf"><input id="q" autocomplete="off" placeholder="Escribe tu pregunta…" enterkeyhint="search">${micBtn()}<button type="submit" class="bs" aria-label="Preguntar">${ICO.send}</button></form>`}
+ <form class="askbar" id="askf"><input id="q" autocomplete="off" placeholder="Escribe tu pregunta…" enterkeyhint="search"><button type="button" class="bm" data-mic="1" aria-label="Hablar">${ICO.mic}</button><button type="submit" class="bs" aria-label="Preguntar">${ICO.send}</button></form>`}
 function chatItem(m){if(m.u)return `<div class="msg u"><div class="bub">${esc(m.u)}</div></div>`;
  if(m.t)return `<div class="msg"><span class="av">${LIMPI}</span><div class="bub">${m.t}</div></div>`;
  return `<div class="msg"><span class="av">${LIMPI}</span><div class="bub">${m.intro}</div></div>${answerHtml(m.r)}`}
 const dkCls=dk=>dk==='fer'?'':dk;
 function citeHtml(z,terms,btn){const a=BYID[z.id].a;return `<div class="cite ${dkCls(z.dk)}"><div class="ch">${esc(z.doc)} · ${esc(z.label)}${z.ap?' · <span class="ap">'+esc(z.ap)+'</span>':''}</div><div class="ct">${esc(a.title)}</div><q>${E.mark(z.quote,terms)}</q>${isOcr(a,z.pi)?`<div class="ocrw">⚠ ${OCRW}</div>`:(a.src==='uso'?`<div class="ocrw">Tabla entregada por USO, no es texto del BOCM. Ábrela para ver las cifras y el original.</div>`:'')}${btn!==false?`<button class="btn op c-blue" data-open="${z.id}" data-pi="${z.pi}">${z.dk==='pli'?'Abrir apartado':'Abrir artículo'}</button>`:''}</div>`}
 function answerHtml(r){
+ if(r.resumen)return resumenAnswerHtml(r.resumen);
  if(r.empty||r.none)return '';
  const dks=Object.keys(r.by);const terms=r.terms;
  const B={
@@ -71,42 +96,58 @@ function answerHtml(r){
  const tp=r.topics.filter((t,i,a)=>a.indexOf(t)===i).slice(0,2).map(k=>COMP.find(c=>c.k===k));
  return `<div class="ans">${order.map(k=>B[k]()).join('')}
  ${extra.length?`<details class="more"><summary>Más artículos que hablan de esto (${extra.length})</summary>${extra.map(x=>`<div class="arow"><b>${esc(D[x.dk].short)} · ${esc(x.label)}<br>${esc(x.title)}</b><button class="btn op c-blue" data-open="${x.id}" data-pi="${x.paras[0].i}">Abrir</button></div>`).join('')}</details>`:''}
- ${tp.map(c=>`<button class="btn full c-gold" data-topic="${c.k}">${ICO.scale} Comparar: ${esc(c.t)}</button>`).join('')}
+ 
  <button class="btn full c-slate" data-say="1">${ICO.speaker} Escuchar a Limpi</button></div>`}
 function ask(q){q=(q||'').trim();if(!q)return;snd('click');
  const r=E.ask(q,st.scope,{s19:st.s19});lastRes=r;chat.push({u:q});
  if(r.empty)chat.push({t:esc(r.speech)});
  else if(r.none)chat.push({t:esc(r.speech)});
+ else if(r.resumen){chat.push({intro:r.intro||'Resumen / Pliegos:',r});snd('cheer')}
  else{const n=Object.values(r.by).reduce((s,a)=>s+a.length,0);
   const n0=n;const intro=r.qt==='como'?'Te digo <b>cómo</b> lo dice el texto:':r.qt==='porque'?'Te digo <b>por qué</b>, según el texto:':r.qt==='donde'?'Te digo <b>dónde</b> lo pone:':`He encontrado ${n0} ${n0>1?'apartados':'apartado'}. Esto dice el texto:`;
-  chat.push({intro,r});snd('cheer')}
+  chat.push({intro:r.direct?`<b>${esc(r.direct)}</b><br>Esto dice la tabla de USO:`:intro,r});snd('cheer')}
  if(chat.length>12)chat=chat.slice(-12);
  render();setTimeout(()=>{const a=document.querySelectorAll('.msg.u');const el=a[a.length-1];el&&el.scrollIntoView({behavior:'smooth',block:'start'})},60);
- speak(r.speech)}
+ speak(r.speech);limpiResponde()}
 /* voz */
-let rec=null;
-function mic(){snd('click');const Rec=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!Rec){toast('En el iPhone usa el micrófono del teclado para dictar.');if(cur.v!=='limpi')go('limpi');setTimeout(()=>{$('#q')&&$('#q').focus()},80);return}
- if(cur.v!=='limpi')go('limpi');document.querySelectorAll('.bm').forEach(b=>b.classList.add('rec'));toast('Te escucho… habla ahora');
- try{if(rec){try{rec.abort()}catch(e){}}rec=new Rec();rec.lang='es-ES';rec.interimResults=false;rec.maxAlternatives=1;
-  rec.onresult=e=>{const t=e.results[0][0].transcript;window.limpiVoice(t)};
-  rec.onerror=e=>{const c=(e.error==='not-allowed'||e.error==='service-not-allowed')?'perm':(e.error==='no-speech'||e.error==='aborted')?7:'err';window.limpiVoiceErr(c)};
-  rec.onend=()=>{document.querySelectorAll('.bm').forEach(b=>b.classList.remove('rec'))};rec.start()}catch(e){window.limpiVoiceErr('err')}}
+/* vc18: cuando Limpi contesta, su boca «habla» un segundo (la burbuja y el Limpi del panel, y los Limpi del chat) */
+function limpiResponde(){if(PANEL){try{AB&&AB.respuesta&&AB.respuesta()}catch(e){}}
+ document.querySelectorAll('svg.limpi').forEach(s=>s.classList.add('habla'));setTimeout(()=>document.querySelectorAll('svg.limpi').forEach(s=>s.classList.remove('habla')),1000)}
+/* vc18: botones A− / A+ de la cabecera del panel; mismo ajuste que «Tamaño de letra» de la app */
+window.cambiarLetra=function(d){const f=+st.fs||1;st.fs=Math.max(1,Math.min(1.45,Math.round((f+(+d)*0.15)*100)/100));save();render()};
+
+function mic(){snd('click');let ok=false;try{ok=AB&&AB.micAvailable&&AB.micAvailable()}catch(e){}
+ if(!ok){toast('Este móvil no reconoce la voz sin internet. Escribe tu pregunta.');if(cur.v!=='limpi')go('limpi');setTimeout(()=>$('#q')&&$('#q').focus(),80);return}
+ if(cur.v!=='limpi')go('limpi');document.querySelectorAll('.bm').forEach(b=>b.classList.add('rec'));toast('Te escucho… habla ahora');AB.listen()}
 window.limpiVoice=t=>{document.querySelectorAll('.bm').forEach(b=>b.classList.remove('rec'));$('#toast').style.display='none';ask(t)};
 window.limpiVoiceErr=c=>{document.querySelectorAll('.bm').forEach(b=>b.classList.remove('rec'));toast(c==='perm'?'Sin permiso del micrófono. Puedes escribir la pregunta.':c===7||c===6?'No te he oído bien. Prueba otra vez.':'No he podido escucharte. Escribe la pregunta.')};
 window.escobiVoice=window.limpiVoice;window.escobiVoiceErr=window.limpiVoiceErr;window.escobiTtsReady=()=>{};window.limpiTtsReady=()=>{};
 /* LEER */
 function vLeer(p){let which=p||st.scope;if(which==='both')which='todo';const f=cur.flt||'';
  const list=which==='todo'?['fer','sec','pli']:[which];
- return `${head(which==='s19'?'Sector 2019':which==='pli'?'Pliego':'Leer',which==='pli'?ICO.doc:ICO.book)}${which==='s19'?'':segH()}<input class="flt" id="flt" placeholder="Buscar por título…" value="${esc(f)}">${list.map(dk=>indexHtml(dk,f)).join('')}`}
+ return `${head(which==='s19'?'Sector 2019':which==='pli'?'Pliego':'Leer',which==='pli'?ICO.doc:ICO.book)}${which==='s19'?'':segH()}${which==='pli'?'<button class="btn full c-red" style="margin:0 0 10px" data-go="resumen">Abrir Resumen / Pliegos</button>':''}<input class="flt" id="flt" placeholder="Buscar por título…" value="${esc(f)}">${list.map(dk=>indexHtml(dk,f)).join('')}`}
 const pliN=a=>a.badge||'·';
-function indexHtml(dk,f){const d=D[dk];const fn=E.norm(f);let capPrev=null;
- const rows=d.arts.filter(a=>!fn||E.norm(a.num+' '+a.title).includes(fn)).map(a=>{let h='';if(a.cap!==capPrev&&a.cap){h=`<div class="caph">${esc(a.cap)}</div>`}capPrev=a.cap;
+/* Tablas actuales (2026 y USO): títulos cortos para la lista de Leer; los datos no cambian */
+const TSHORT={'Tabla 2026 · SERVEO H12O':'Salarios por categoría','Tabla 2026 · Otros conceptos':'Festivos, conceptos sociales y carrera','Tabla USO · Salario':'Salario base y atrasos','Tabla USO · Otros conceptos':'Nocturnidad, trienio y festivos','Tabla USO · Carrera profesional Grupo E':'Carrera profesional Grupo E','Tabla USO · Carrera profesional Grupo C2':'Carrera profesional Grupo C2','Tabla USO · Conceptos sociales':'Jubilación, guardería, fondo social…','Tabla USO · Canosos':'Canosos: días por trienios','Tabla USO · Vacaciones extra':'Vacaciones extras por antigüedad'};
+const isCur=a=>a.src==='uso';
+const curPre=a=>/2026/.test(a.num||'')||a.dias?'':(a.lbl==='Tabla USO'?'':'+4 % · ');
+function curRow(a){const is26=/2026/.test(a.num||'');return `<button class="row usoT${is26?' y26':''}" data-open="${a.id}"><span class="n">${is26?'2026':'USO'}</span><span class="t">${curPre(a)}${esc(TSHORT[a.num]||a.title)}</span></button>`}
+/* Artículos de 2015 con sueldos o importes: llevan aviso hacia las tablas actuales */
+const AVISO_2015=new Set(['fer6','fer7','fer20','fer29','fer39','fer40','fer46','fer50','fer54','fer55']);
+function avisoHtml(a,dk){if(dk!=='fer'||!AVISO_2015.has(a.id))return '';const t=D.fer.arts.find(x=>x.num==='Tabla 2026 · SERVEO H12O');
+ return `<div class="help avso"><b>Texto publicado en el BOCM en 2015 (Ferroser).</b> Los sueldos actuales están en Tablas 2026 / USO.${t?`<button class="btn full c-red" data-open="${t.id}">Ver la tabla 2026</button>`:''}</div>`}
+/* vc17: en «Buscar por título…» de Leer, «artículo», «art», «art. 14», «art14»… */
+function fltArt(f){try{return E.artRef?E.artRef(f):null}catch(e){return null}}
+function fltOk(a,dk,f,fn,ref){if(!fn)return true;if(ref){if(ref.bare)return true;const n=String(ref.num).toLowerCase(),an=String(a.num).toLowerCase();return an===n||an.replace(/\)$/,'')===n||an.startsWith(n+'.')}
+ return E.norm(a.num+' '+a.title).includes(fn)}
+function indexHtml(dk,f){const d=D[dk];const fn=E.norm(f);const ref=fn?fltArt(f):null;let capPrev=null;
+ const top=dk==='fer'&&(!fn||(ref&&ref.bare))?[...d.arts.filter(a=>isCur(a)&&/2026/.test(a.num||'')),...d.arts.filter(a=>isCur(a)&&!/2026/.test(a.num||''))]:[];
+ const rows=d.arts.filter(a=>fltOk(a,dk,f,fn,ref)&&!(top.length&&isCur(a))).map(a=>{if(isCur(a))return curRow(a);let h='';if(a.cap!==capPrev&&a.cap){h=`<div class="caph">${esc(a.cap)}</div>`}capPrev=a.cap;
   if(dk==='pli')return h+`<button class="row pli" data-open="${a.id}"><span class="n">${esc(pliN(a))}</span><span class="t">${esc(a.title)}${(a.scan||a.p.some(x=>x.ocr))?'<small class="ocrt">⚠ imagen escaneada</small>':''}</span></button>`;
   return h+`<button class="row ${dkCls(dk)}" data-open="${a.id}"><span class="n">${esc(/^\d/.test(a.num)?a.num:a.num==='Preliminar'?'Pre':a.kind==='tabla'?'€':a.num.startsWith('ANEXO')||a.num.startsWith('Anexo')?'Anx':a.kind==='disp'?'Disp':'·')}</span><span class="t">${esc(/^\d/.test(a.num)||a.num==='Preliminar'?a.title:(a.num.startsWith('Disp')||a.num.startsWith('Cláusula')?a.num:a.num+' · '+a.title))}</span></button>`}).join('');
  return `<div class="dochead ${dkCls(dk)}"><span class="ic">${ICO[dk==='fer'?'book':dk==='sec'?'city':dk==='pli'?'doc':'old']}</span><div><b>${esc(d.name)}</b><span>${dk==='pli'?'Exp. PA SER-7/2022 · BOCM 27-06-2023':esc(BOCM[dk])}${dk==='sec'?' · revisión 2025':''}</span></div></div>
  ${dk==='pli'&&!fn?`<div class="help">Índice del pliego por partes. Lo marcado con ⚠ viene de páginas escaneadas y puede tener errores. La relación de personal del Anexo II está en el índice: trabajadores numerados, con antigüedad, contrato, jornada y complementos.</div>`:''}
- ${dk==='sec'&&!fn?`<button class="row s19" data-go="leer:s19"><span class="n">2019</span><span class="t">Versión anterior (la que cita el pliego del hospital)</span></button>`:''}${rows||'<div class="help">Ningún título coincide. Prueba a preguntar a Limpi.</div>'}`}
+ ${top.length?`<div class="caph">Tablas actuales: 2026 y USO</div><div class="help">Tablas que entregó USO. No son texto del BOCM. Los sueldos de los artículos de abajo son los publicados en 2015.</div>${top.map(curRow).join('')}<div class="caph">Convenio publicado en el BOCM (2015)</div>`:''}${dk==='sec'&&!fn?`<button class="row s19" data-go="leer:s19"><span class="n">2019</span><span class="t">Versión anterior (la que cita el pliego del hospital)</span></button>`:''}${rows||'<div class="help">Ningún título coincide. Prueba a preguntar a Limpi.</div>'}`}
 /* Tablas: anchas (4+ columnas) se ven como tarjetas, una por fila */
 function cardTitle(h,r){
  if(/^N[ºo°]/i.test(h[0]||''))return `Nº ${r[0]}${r[3]?' · '+r[3]:''}`;
@@ -120,23 +161,23 @@ function cardSkip(h,j){
  return false;
 }
 function tabTable(tab,terms){return `<div class="tw"><div class="twhint">Desliza hacia el lado para ver el resto →</div><div class="twsc"><table>${tab.map(r=>`<tr>${r.map(c=>`<td>${E.mark(c,terms)}</td>`).join('')}</tr>`).join('')}</table></div></div>`}
-function tabHtml(tab,terms){
+function tabHtml(tab,terms,force){
  const h=tab[0]||[];
- const wideT=h.length>=4||(h.length===3&&tab.some(r=>r.join(' ').length>40));
+ const wideT=force||h.length>=4||(h.length===3&&tab.some(r=>r.join(' ').length>40));
  if(!wideT)return tabTable(tab,terms);
  const cards=tab.slice(1).map(r=>`<div class="tcard"><div class="tct">${E.mark(String(cardTitle(h,r)||''),terms)}</div>${h.map((lab,j)=>cardSkip(h,j)||r[j]==null||String(r[j]).trim()===''||(/^N[ºo°]/i.test(h[0]||'')&&/^[–—-]$/.test(String(r[j]).trim()))?'':`<div class="tcl"><span class="tlab">${esc(lab)}</span><b class="tval">${E.mark(String(r[j]),terms)}</b></div>`).join('')}</div>`).join('');
  return `<div class="tstack"><div class="tcards">${cards}</div><div class="tasTable">${tabTable(tab,terms)}</div></div>`;
 }
 /* ARTÍCULO */
 function vArt(p){const o=BYID[p.id];if(!o)return vHome();const {a,dk,i}=o;const d=D[dk];const terms=p.hl||[];
- const body=a.p.filter(x=>!x.row).map((x,k)=>x.tab?tabHtml(x.tab,terms):`<p data-pi="${k}" class="${/^[—–-]\s/.test(x.t)?'it':''}${x.ocr||a.scan?' ocr':''}">${E.mark(x.t,terms)}</p>`).join('')||'<p>(Sin texto)</p>';
+ const body=a.p.filter(x=>!x.row).map((x,k)=>x.tab?tabHtml(x.tab,terms,a.dias):`<p data-pi="${k}" class="${/^[—–-]\s/.test(x.t)?'it':''}${x.ocr||a.scan?' ocr':''}">${E.mark(x.t,terms)}</p>`).join('')||'<p>(Sin texto)</p>';
  const tp=COMP.find(c=>(c[dk==='s19'?'sec':dk]||[]).some(z=>z.id===a.id));
  const prev=d.arts[i-1],next=d.arts[i+1];
  return `${head(d.short,'')}<div class="ahead ${dkCls(dk)}"><div class="dn">${esc(d.name)}</div><div class="an">${esc(label(a))}</div><h2>${esc(a.title)}</h2>${a.cap?`<div class="cp">${esc(a.cap)}</div>`:''}</div>
- ${(a.scan||a.p.some(x=>x.ocr))?`<div class="ocrw big">⚠ ${a.scan?'Este documento está escaneado y se ha copiado a mano':'Parte de este apartado sale de una página escaneada (imagen)'}: puede tener errores. Los párrafos marcados con borde discontinuo son los dudosos. Compruébalo en el PDF oficial.</div>`:''}
- <div class="tools"><button data-fs="-1">A−</button><button data-fs="1">A+</button><button data-readart="1">${ICO.speaker}LEER</button>${a.p.some(x=>!x.row&&x.tab&&x.tab[0]&&(x.tab[0].length>=4||(x.tab[0].length===3&&x.tab.some(r=>r.join(' ').length>40))))?`<button class="tvw" data-tview="1">Ver como tabla</button>`:''}${a.img?`<button class="btn op c-blue" data-orig="${esc(a.img)}">Ver original</button>`:''}</div>
+ ${avisoHtml(a,dk)}${(a.scan||a.p.some(x=>x.ocr))?`<div class="ocrw big">⚠ ${a.scan?'Este documento está escaneado y se ha copiado a mano':'Parte de este apartado sale de una página escaneada (imagen)'}: puede tener errores. Los párrafos marcados con borde discontinuo son los dudosos. Compruébalo en el PDF oficial.</div>`:''}
+ <div class="tools"><button data-fs="-1">A−</button><button data-fs="1">A+</button><button data-readart="1">${ICO.speaker}LEER</button>${a.p.some(x=>!x.row&&x.tab&&x.tab[0]&&(x.tab[0].length>=4||(x.tab[0].length===3&&x.tab.some(r=>r.join(' ').length>40)))||a.dias)?`<button class="tvw" data-tview="1">Ver como tabla</button>`:''}${a.img?`<button class="btn op c-blue" data-orig="${esc(a.img)}">Ver original</button>`:''}</div>
  <article class="atext">${body}</article>
- ${tp?`<button class="btn full c-gold" data-topic="${tp.k}">${ICO.scale} Comparar: ${esc(tp.t)}</button>`:''}
+ 
  <button class="btn full c-blue" data-askabout="${esc(a.title)}">Preguntar a Limpi sobre esto</button>
  <div class="anav">${prev?`<button class="btn c-slate" data-open="${prev.id}" data-rep="1">◀ Anterior</button>`:''}${next?`<button class="btn c-slate" data-open="${next.id}" data-rep="1">Siguiente ▶</button>`:''}</div>
  <div class="src">${a.src==='uso'?'Fuente: tabla entregada por USO (no publicada en el BOCM)':`Fuente: ${esc(d.src)}${dk==='pli'?`<br>${esc(d.url)}`:''}`}</div>`}
@@ -147,30 +188,103 @@ function vTopic(k){const c=COMP.find(x=>x.k===k);if(!c)return vComp();
  const side=(dk,arr)=>`<div class="side ${dkCls(dk)}"><h3>${esc(D[dk].short)}</h3>${arr.map(z=>{const a=BYID[z.id].a;return `<div class="pt"><div class="ar">${esc(label(a))} · ${esc(a.title)}</div><p>${esc(z.s)}</p><button class="btn op c-blue" data-open="${z.id}">Abrir artículo</button></div>`}).join('')}</div>`;
  return `${head(c.t,ICO[c.ico])}${side('fer',c.fer)}${side('sec',c.sec)}<button class="btn full c-blue" data-askabout="${esc(c.t)}">Preguntar a Limpi</button><div class="help" style="margin-top:12px">Resumen orientativo hecho con el texto del BOCM. Si hay dudas, manda el artículo completo.</div>`}
 /* TABLAS */
-function vTablas(){const uso=[],bocm=[],y26=[];
+function vTablas(){const uso=[],bocm=[],y26=[],dias=[];
  for(const dk of ['fer','sec','pli'])for(const a of D[dk].arts)if(a.kind==='tabla'||(a.p.some(x=>x.tab)&&a.kind!=='art')){
-  if(a.src==='uso'){const is26=/2026/.test(a.num||'');(is26?y26:uso).push(`<button class="row usoT${is26?' y26':''}" data-open="${a.id}"><span class="n">${is26?'2026':'USO'}</span><span class="t">${is26?'Tabla 2026':'Tabla USO (+4 %)'}<br>${esc(a.title)}</span></button>`)}
+  if(a.src==='uso'){const is26=/2026/.test(a.num||'');(a.dias?dias:is26?y26:uso).push(`<button class="row usoT${is26?' y26':''}" data-open="${a.id}"><span class="n">${is26?'2026':'USO'}</span><span class="t">${is26?'Tabla 2026':(a.lbl||'Tabla USO (+4 %)')}<br>${esc(a.title)}</span></button>`)}
   else bocm.push(`<button class="row ${dkCls(dk)}" data-open="${a.id}"><span class="n">${dk==='pli'?'II':'€'}</span><span class="t">${esc(D[dk].short)}<br>${esc(a.title)}</span></button>`)}
- return `${head('Tablas',ICO.table)}<div class="help">Primero las tablas que entregó USO (aumento del 4 % y tabla salarial 2026). No son texto del BOCM: las publicadas son el Anexo I (2010) y el Anexo II (disposición transitoria), que ves más abajo. En SERVEO, el convenio dice que los sueldos siguen a los del SERMAS (artículo 6).</div>
+ return `${head('Tablas',ICO.table)}<div class="help">Primero las tablas que entregó USO (aumento del 4 %, tabla salarial 2026 y días por antigüedad: canosos y vacaciones extras). No son texto del BOCM: las publicadas son el Anexo I (2010) y el Anexo II (disposición transitoria), que ves más abajo. En SERVEO, el convenio dice que los sueldos siguen a los del SERMAS (artículo 6).</div>
  <div class="caph">Tabla salarial año 2026</div>${y26.join('')}
  <div class="caph">Tablas USO (+4 %) · no BOCM</div>${uso.join('')}
+ <div class="caph">Días por antigüedad · tablas USO (no BOCM)</div>${dias.join('')}
  <div class="caph">Tablas publicadas en el BOCM y en el pliego</div>${bocm.join('')}`}
+/* vc19 · Resumen / Pliegos */
+function resumenBlockHtml(sec){
+ if(sec.links){
+  return sec.links.map(l=>'<div class="rlink"><b>'+esc(l.label)+'</b><code>'+esc(l.url)+'</code></div>').join('');
+ }
+ return (sec.groups||[]).map(g=>'<div class="rgrp"><h4>'+esc(g.h)+'</h4><ul class="rlist">'+g.items.map(it=>'<li>'+it+'</li>').join('')+'</ul></div>').join('');
+}
+function resumenAnswerHtml(res){
+ const items=res.items||[];
+ const body=items.map(sec=>{
+  if(res.sec==='todo'){
+   const first=sec.groups?sec.groups[0].items[0]:(sec.links?sec.links[0].label:'');
+   return '<div class="cite"><div class="ch">'+esc(sec.short)+'</div><div class="ct">'+esc(sec.title)+'</div><div class="rlist" style="padding-left:0;margin-top:4px">'+first+'</div></div>';
+  }
+  return '<div class="blk main rans"><h4>'+esc(sec.title)+'</h4>'+resumenBlockHtml(sec)+'</div>';
+ }).join('');
+ return '<div class="ans">'+body+'<button class="btn full c-red" data-go="resumen:'+esc(res.sec||'todo')+'">Abrir Resumen / Pliegos</button><button class="btn full c-slate" data-say="1">'+ICO.speaker+' Escuchar a Limpi</button></div>';
+}
+function vResumen(sec){
+ const sel=(sec&&['todo','funciones','ilunion','kilos','refs'].includes(sec))?sec:'todo';
+ const R=E.RESUMEN||{};
+ const order=['funciones','ilunion','kilos','refs'];
+ const nav=[['todo','Todo'],...order.map(k=>[k,R[k].short])].map(([k,l])=>'<button data-rsec="'+k+'" class="'+(sel===k?'on':'')+'">'+esc(l)+'</button>').join('');
+ const shown=sel==='todo'?order:[sel];
+ const cards=shown.map(k=>{const s=R[k];return '<details class="card rdet" open><summary>'+esc(s.title)+'</summary><div class="rbody">'+resumenBlockHtml(s)+'</div></details>'}).join('');
+ const backPanel=(typeof PANEL!=='undefined'&&PANEL)?'<button class="btn full c-dark" style="min-height:46px;font-size:18px;margin:0 0 10px" data-back="1">← Volver a Limpi</button>':'';
+ return head('Resumen / Pliegos',ICO.doc)+backPanel+'<div class="tools"><button data-fs="-1">A−</button><button data-fs="1">A+</button></div><div class="rnav">'+nav+'</div>'+cards;
+}
 /* MÁS · ajustes, fuentes */
+function vBurbuja(){return `<div class="card"><div class="sw"><span>Burbuja flotante</span><button class="tg ${st.bubble?'on':''}" data-bubble="1" aria-label="Burbuja flotante"></button></div>
+ <div class="fu"><b>¿Qué es?</b><span>Una bolita con el icono de Limpi que flota sobre otras aplicaciones. Tócala y se abre un panel pequeño para preguntar a Limpi (escribiendo o con el micro) sin salir de lo que estás haciendo. Arrástrala a donde quieras: se pega al borde. Para quitarla, mantenla pulsada o arrástrala a la X, o usa «Quitar» en la notificación.</span></div>
+ <div class="fu"><b>Permiso</b><span>Al activarla, Android te llevará a «Mostrar sobre otras aplicaciones». Activa ahí la app y vuelve atrás. Si no das el permiso, no pasa nada. Viene activada de serie: con este interruptor la quitas o la vuelves a poner. Sigue sin usar internet.</span></div>
+ <div class="fu"><b>Si tu móvil es Xiaomi (MIUI / HyperOS)</b><span>Además entra en Ajustes de la app → Otros permisos y activa «Mostrar ventanas emergentes mientras se ejecuta en segundo plano». Si no, la burbuja puede no verse sobre otras apps. El botón de abajo abre esa pantalla.</span></div>
+ <button class="btn full c-slate" data-appset="1">Abrir los permisos de la app</button></div>`}
+window.bubbleEstado=function(s){st.bubble=(s==='on');if(s==='denied')toast('No has dado el permiso. La burbuja sigue activada: dale «Mostrar sobre otras aplicaciones» para verla.');if(cur.v==='mas')render()};
 function vMas(){const T=(k,l)=>`<div class="sw"><span>${l}</span><button class="tg ${st[k]?'on':''}" data-tg="${k}" aria-label="${l}"></button></div>`;
  return `${head('Más',ICO.gear)}<div class="card">${T('sound','Sonidos')}${T('voice','Limpi habla en voz alta')}${T('s19','Buscar también en el Sector 2019')}<div class="sw"><span>Tamaño de letra</span><div class="fsz">${[[1,'A'],[1.15,'A+'],[1.3,'A++']].map(([v,l])=>`<button data-fsz="${v}" class="${st.fs===v?'on':''}">${l}</button>`).join('')}</div></div></div>
- <div class="card"><div class="fu"><b>FUENTES DE LOS TEXTOS</b><span>Los convenios vienen del Boletín Oficial de la Comunidad de Madrid (BOCM). El pliego, del Portal de Contratación Pública de la Comunidad de Madrid. La app funciona sin internet.</span></div>
+ ${AB&&AB.bubbleSet?vBurbuja():''}
+ <div class="card"><div class="fu"><b>FUENTES DE LOS TEXTOS</b><span>Los convenios vienen del Boletín Oficial de la Comunidad de Madrid (BOCM). El pliego, del Portal de Contratación Pública de la Comunidad de Madrid. La app funciona sin internet. Solo el Buzón usa internet, y al abrirla manda una vez al día un aviso anónimo para contar cuánta gente la usa (sin nombre ni número).</span></div>
  ${['fer','sec','s19','pli'].map(dk=>`<div class="fu"><b>${esc(D[dk].short)}</b><span>${esc(D[dk].src)}</span><code>${esc(D[dk].url)}</code>${D[dk].url2?`<code>${esc(D[dk].url2)}</code>`:''}</div>`).join('')}
  <div class="fu"><b>Acta de revisión salarial 12-03-2020</b><span>Citada en el pliego del hospital. No está publicada en el BOCM; mira el Anexo III de SERVEO.</span></div>
  <div class="fu"><b>SERVEO y Ferroser</b><span>El convenio del hospital se publicó con el nombre de la anterior empresa (Ferroser Servicios Auxiliares, S. A.); hoy la empresa es SERVEO. Los artículos se copian tal como salen en el BOCM, por eso en el texto sigue poniendo Ferroser.</span></div>
  <div class="fu"><b>Pliego: lo que no está</b><span>La relación de personal del Anexo II (listado 2021) está en el pliego, agrupada por centro. En algunas filas la columna de carrera se marca como «ilegible» porque el escaneo la tapa. Las páginas escaneadas del protocolo llevan el aviso ⚠ porque pueden tener errores.</span></div></div>
- <button class="btn full c-dark" data-go="cred">Créditos</button><button class="btn full c-red" data-logout="1">Cerrar sesión</button>${AB&&AB.exit?'<button class="btn full c-red" data-exit="1">Salir</button>':''}`}
-function vCred(){return `${head('Créditos','')}<div class="card cred">${LIMPI}<h2>USOHospital12OCTUBRE</h2><div class="v">Versión 1.4 · Web con contraseña</div>
+ <button class="btn full c-dark" data-go="cred">Créditos</button><button class="btn full c-red" data-logout="1">Cerrar sesión</button><div class="help" style="text-align:center">Versión 1.5.2 · Web con contraseña</div>${AB&&AB.exit?'<button class="btn full c-red" data-exit="1">Salir</button>':''}<button class="admlink" data-go="admin">Administrador</button>`}
+function vCred(){return `${head('Créditos','')}<div class="card cred">${LIMPI}<h2>USOHospital12OCTUBRE</h2><div class="v">Versión 1.5.2 · Web con contraseña</div>
  <div class="copy">© 2026 Oliver Soria Rubio.<br>Todos los derechos reservados.</div>
  <div class="colab">Con la colaboración de Carlos Garrido</div>
  <div class="fu" style="text-align:left"><b>Textos de los convenios</b><span>BOCM nº 8, 10 de enero de 2015 (convenio de SERVEO · Hospital 12 de Octubre, publicado con el nombre de la anterior empresa, Ferroser).<br>BOCM nº 228, 24 de septiembre de 2022 (Sector Limpieza de Edificios y Locales de Madrid).<br>BOCM nº 52, 3 de marzo de 2025 (revisión salarial 2025 del Sector).<br>BOCM nº 70, 23 de marzo de 2019 (Sector, versión anterior).</span></div>
  <div class="fu" style="text-align:left"><b>Pliego de limpieza H.U. 12 de Octubre (lote 2)</b><span>Portal de Contratación Pública de la Comunidad de Madrid, expediente PA SER-7/2022 (A/SER-005581/2022), publicado el 9 de septiembre de 2022.<br>Adjudicación a SERVEO: 14 de abril de 2023. Formalización: BOCM nº 151, 27 de junio de 2023.<br>Modificación nº 1: 23 de septiembre de 2024.</span></div>
  <div class="fu" style="text-align:left"><b>Logo de USO</b><span>Unión Sindical Obrera (uso.es), archivo «USO-logo.jpg» de Wikimedia Commons, licencia CC BY-SA 4.0.</span></div>
  <div class="fu" style="text-align:left"><b>Letras</b><span>Anton y Barlow Condensed (licencia SIL Open Font).</span></div></div>`}
+/* BUZÓN */
+function vBuzon(){const ok=buzonOk();return `${head('Buzón',ICO.buzon)}<div class="help bzh"><b>Anónimo:</b> no se guarda tu nombre ni tu número. Necesita internet.</div>
+ ${ok?'':'<div class="bzst bzoff">Buzón aún no conectado. Todavía no se pueden mandar sugerencias.</div>'}
+ <form id="bzf" class="card bzc"><label for="bzt" class="bzl">Tu sugerencia para la app</label><textarea id="bzt" maxlength="1000" rows="7" placeholder="Escribe aquí tu idea, lo que falta o lo que está mal…">${esc(bzDraft)}</textarea><div class="bzn" id="bzn">${bzDraft.length} / 1000</div>
+ <button type="submit" id="bzsend" class="btn full c-red bzsend" ${ok&&!bzBusy?'':'disabled'}>${bzBusy?'Enviando…':`${ICO.send} Enviar`}</button></form><div id="bzmsg">${bzMsg}</div>`}
+function bzSay(cls,t){bzMsg=`<div class="bzst ${cls}">${t}</div>`}
+function bzSent(){try{const h=Date.now()-3600000;return JSON.parse(localStorage.getItem('bzSent')||'[]').filter(x=>x>h)}catch(e){return []}}
+function bzSend(){if(bzBusy||!buzonOk())return;const t=bzDraft.trim();
+ if(t.length<3){bzSay('bzerr','Escribe un poco más antes de enviar.');render();return}
+ const sent=bzSent();if(sent.length>=5){bzSay('bzerr','Ya has mandado varias sugerencias. Prueba dentro de un rato.');render();return}
+ bzBusy=true;bzMsg='';render();
+ buzonPost({accion:'sugerencia',app:APP_ID,texto:t.slice(0,1000)}).then(j=>{bzBusy=false;
+   if(j&&j.ok){bzDraft='';sent.push(Date.now());try{localStorage.setItem('bzSent',JSON.stringify(sent))}catch(e){}bzSay('bzok','¡Gracias! Tu sugerencia ha llegado.');snd('cheer')}
+   else if(j&&j.error==='limite')bzSay('bzerr','Ahora mismo llegan muchas sugerencias. Prueba luego.');
+   else if(j&&j.error==='corto')bzSay('bzerr','Escribe un poco más antes de enviar.');
+   else bzSay('bzerr','No se ha podido enviar. Prueba luego.');
+   if(cur.v==='buzon')render()},
+  ()=>{bzBusy=false;bzSay('bzerr','No hay conexión, prueba luego. Tu texto sigue aquí.');if(cur.v==='buzon')render()})}
+/* ADMINISTRAR (solo con el código que está en Google) */
+function vAdmin(){const ok=buzonOk();const d=adm.data;
+ if(!d)return `${head('Administrador',ICO.gear)}<div class="help">Pantalla para el administrador. Escribe el código de administrador para ver las entradas y las sugerencias. Necesita internet.</div>
+ ${ok?'':'<div class="bzst bzoff">Buzón aún no conectado.</div>'}
+ <form id="admf" class="card bzc"><label for="admc" class="bzl">Código de administrador</label><input id="admc" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+ <button type="submit" class="btn full c-red" ${ok&&!adm.busy?'':'disabled'}>${adm.busy?'Comprobando…':'Entrar'}</button></form><div id="admmsg">${adm.msg}</div>`;
+ const max=Math.max(1,...d.porDia.map(x=>x.n));const fd=s=>{const p=String(s).split('-');return p.length===3?p[2]+'/'+p[1]:s};
+ const apps=Object.entries(d.porApp||{});
+ return `${head('Administrador',ICO.gear)}
+ <div class="admtot"><div><b>${d.total}</b><span>entradas en total</span></div><div><b>${d.dispositivos}</b><span>móviles distintos</span></div><div><b>${d.dispositivos30}</b><span>móviles en 30 días</span></div><div><b>${d.totalSugerencias}</b><span>sugerencias</span></div></div>
+ <div class="caph">Entradas por app</div><div class="card">${apps.length?apps.map(([k,n])=>`<div class="admrow"><span>${esc(k==='APK'?'APK (Android)':k)}</span><b>${n}</b></div>`).join(''):'<div class="admrow"><span>Todavía no hay entradas</span></div>'}</div>
+ <div class="caph">Entradas por día · últimos 30 días</div><div class="card admdias">${d.porDia.slice().reverse().map(x=>`<div class="admd"><span class="dd">${fd(x.dia)}</span><span class="bar"><i style="width:${Math.round(x.n/max*100)}%"></i></span><b>${x.n}</b></div>`).join('')}</div>
+ <div class="caph">Sugerencias · la más nueva arriba</div>${(d.sugerencias||[]).length?d.sugerencias.map(z=>`<div class="card admsug"><div class="sf">${esc(z.fecha)}</div><p>${esc(z.texto)}</p></div>`).join(''):'<div class="help">Todavía no hay sugerencias.</div>'}
+ <button class="btn full c-dark" data-admref="1">Actualizar</button><button class="btn full c-red" data-admout="1">Salir de Administrador</button>`}
+function admLoad(code){if(adm.busy)return;adm.busy=true;adm.msg='';render();
+ buzonPost({accion:'admin',codigo:code}).then(j=>{adm.busy=false;
+   if(j&&j.ok){admCode=code;adm.data=j}else{admCode='';adm.data=null;adm.msg=`<div class="bzst bzerr">${j&&j.error==='bloqueado'?'Demasiados intentos. Espera 30 minutos.':j&&j.error==='sin-codigo'?'Falta poner el código en Google (mira los pasos).':'Código incorrecto.'}</div>`}
+   if(cur.v==='admin')render()},
+  ()=>{adm.busy=false;adm.msg='<div class="bzst bzerr">No hay conexión, prueba luego.</div>';if(cur.v==='admin')render()})}
 /* pintar */
 
 function markWideTables(){
@@ -184,18 +298,38 @@ function markWideTables(){
   });
 }
 
-function render(){document.documentElement.style.setProperty('--fs',st.fs);
+/* vc16: «Tamaño de letra» agranda TODA la letra de la app (y del panel de la burbuja). Antes --fs solo cambiaba algunos textos.
+   Se usa zoom sobre #app, la barra de pestañas y los avisos; lo que ya llevaba var(--fs) se compensa para no agrandarlo dos veces. */
+function aplicarTamanoLetra(){const f=+st.fs||1;document.documentElement.style.setProperty('--fs','1');
+ for(const sel of ['#app','#tabs','#toast']){const el=$(sel);if(el)el.style.zoom=(f===1?'':String(f))}}
+function render(){aplicarTamanoLetra();
  const v=cur.v,p=cur.p;let h='';
- if(v==='home')h=vHome();else if(v==='limpi')h=vLimpi();else if(v==='leer')h=vLeer(p);else if(v==='art')h=vArt(p);else if(v==='comp')h=vComp();else if(v==='topic')h=vTopic(p);else if(v==='tablas')h=vTablas();else if(v==='mas')h=vMas();else if(v==='cred')h=vCred();
+ if(v==='home')h=vHome();else if(v==='limpi')h=vLimpi();else if(v==='leer')h=vLeer(p);else if(v==='art')h=vArt(p);else if(v==='comp')h=vComp();else if(v==='topic')h=vTopic(p);else if(v==='tablas')h=vTablas();else if(v==='resumen')h=vResumen(p);else if(v==='mas')h=vMas();else if(v==='cred')h=vCred();else if(v==='buzon')h=vBuzon();else if(v==='admin')h=vAdmin();
  $('#app').innerHTML=`<section class="view on" id="v-${v}">${h}</section>`;tabs();setTimeout(markWideTables,0);
  if(v==='art'&&p&&p.pi!=null){setTimeout(()=>{const el=document.querySelector(`.atext p[data-pi="${p.pi}"]`);if(el){el.scrollIntoView({block:'center'});el.classList.add('flash')}},50)}
  const f=$('#flt');if(f)f.oninput=()=>{cur.flt=f.value;const pos=f.selectionStart;render();const g=$('#flt');g.focus();g.setSelectionRange(pos,pos)};
- const hf=$('#hask');if(hf)hf.onsubmit=e=>{e.preventDefault();const q=$('#hq').value.trim();if(!q){$('#hq').focus();return}go('limpi');ask(q)};const af=$('#askf');if(af)af.onsubmit=e=>{e.preventDefault();const q=$('#q').value;$('#q').value='';$('#q').blur();ask(q)};}
+ const hf=$('#hask');if(hf)hf.onsubmit=e=>{e.preventDefault();const q=$('#hq').value.trim();if(!q){$('#hq').focus();return}go('limpi');ask(q)};const af=$('#askf');if(af)af.onsubmit=e=>{e.preventDefault();const q=$('#q').value;$('#q').value='';$('#q').blur();ask(q)};
+ const bt=$('#bzt');if(bt){bt.oninput=()=>{bzDraft=bt.value.slice(0,1000);const n=$('#bzn');if(n)n.textContent=bzDraft.length+' / 1000'}}const bf=$('#bzf');if(bf)bf.onsubmit=e=>{e.preventDefault();bzSend()};
+ const amf=$('#admf');if(amf)amf.onsubmit=e=>{e.preventDefault();const c=$('#admc').value.trim();$('#admc').value='';if(c)admLoad(c)};}
+function openOrig(src){const old=$('#origbox');if(old)old.remove();const box=document.createElement('div');box.id='origbox';
+ box.innerHTML=`<div class="origbar"><button id="origx" aria-label="Cerrar">Cerrar</button><button class="origz" data-oz="-1" aria-label="Reducir">−</button><button class="origz" data-oz="1" aria-label="Ampliar">+</button></div><p class="origp">Original entregado por USO (página escaneada). Pellizca o toca dos veces para ampliar; arrastra para moverte.</p><div class="origsc"><img src="${src}" alt="Página original de la tabla"></div>`;
+ document.body.appendChild(box);const sc=box.querySelector('.origsc'),im=sc.querySelector('img');let z=1;
+ const setZ=(nz,cx,cy)=>{nz=Math.max(1,Math.min(6,nz));const r=sc.getBoundingClientRect();if(cx==null){cx=r.width/2;cy=r.height/2}
+  const px=(sc.scrollLeft+cx)/z,py=(sc.scrollTop+cy)/z;z=nz;im.style.width=(z*100)+'%';sc.scrollLeft=px*z-cx;sc.scrollTop=py*z-cy};
+ box._zoom=d=>setZ(d>0?z*1.6:z/1.6);
+ let p0=null,lastTap=0;
+ sc.addEventListener('touchstart',e=>{if(e.touches.length===2){const[a,b]=e.touches;p0={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),z}}
+  else if(e.touches.length===1){const now=Date.now();if(now-lastTap<300){const r=sc.getBoundingClientRect();const t=e.touches[0];setZ(z>1.5?1:2.6,t.clientX-r.left,t.clientY-r.top);e.preventDefault();lastTap=0}else lastTap=now}},{passive:false});
+ sc.addEventListener('touchmove',e=>{if(p0&&e.touches.length===2){e.preventDefault();const[a,b]=e.touches;const r=sc.getBoundingClientRect();
+  setZ(p0.z*Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)/p0.d,(a.clientX+b.clientX)/2-r.left,(a.clientY+b.clientY)/2-r.top)}},{passive:false});
+ sc.addEventListener('touchend',e=>{if(e.touches.length<2)p0=null});
+ sc.addEventListener('dblclick',e=>{const r=sc.getBoundingClientRect();setZ(z>1.5?1:2.6,e.clientX-r.left,e.clientY-r.top)});}
 document.addEventListener('click',e=>{if(e.target.id==='origx'||e.target.id==='origbg'){const b=$('#origbox');if(b)b.remove();return}
  const t=e.target.closest('button,[data-mic]');if(!t)return;
  if(t.dataset.tview){const ar=document.querySelector('.atext');if(ar){const on=ar.classList.toggle('astable');t.textContent=on?'Ver como tarjetas':'Ver como tabla';setTimeout(markWideTables,0)}return}
  if(t.dataset.logout){snd('click');if(window.limpiCerrar)window.limpiCerrar();return}
- if(t.dataset.orig){snd('click');const box=document.createElement('div');box.id='origbox';box.innerHTML=`<div id="origbg"></div><div class="origc"><button id="origx" aria-label="Cerrar">Cerrar</button><p>Original entregado por USO (página escaneada).</p><img src="${(window.TABLAS_USO&&window.TABLAS_USO[t.dataset.orig])||''}" alt="Página original de la tabla"></div>`;document.body.appendChild(box);return}
+ if(t.dataset.orig){snd('click');openOrig(((window.TABLAS_USO&&window.TABLAS_USO[t.dataset.orig])||''));return}
+ if(t.dataset.oz){const b=$('#origbox');if(b&&b._zoom)b._zoom(+t.dataset.oz);return}
  if(t.dataset.mic){e.preventDefault();e.stopPropagation();return mic()}
  if(t.dataset.tab){snd('click');hist=[];cur={v:'home'};if(t.dataset.tab!=='home')go(t.dataset.tab);else render();return}
  if(t.dataset.back){snd('click');window.mcBack();return}
@@ -208,9 +342,16 @@ document.addEventListener('click',e=>{if(e.target.id==='origx'||e.target.id==='o
  if(t.dataset.askabout){go('limpi');ask(t.dataset.askabout);return}
  if(t.dataset.say){const r=lastRes;if(r)speak(r.speech);return}
  if(t.dataset.readart){const o=BYID[cur.p.id];speak(label(o.a)+'. '+o.a.title+'. '+o.a.p.filter(x=>x.t).map(x=>x.t).join(' ').slice(0,3500));return}
+ if(t.dataset.rsec){snd('click');cur={v:'resumen',p:t.dataset.rsec};render();window.scrollTo(0,0);return}
  if(t.dataset.fs){st.fs=Math.max(1,Math.min(1.45,Math.round((st.fs+(+t.dataset.fs)*0.15)*100)/100));save();render();return}
  if(t.dataset.fsz){st.fs=+t.dataset.fsz;save();render();return}
  if(t.dataset.tg){const k=t.dataset.tg;st[k]=!st[k];save();if(k==='sound'&&AB&&AB.setSound)AB.setSound(st.sound);if(k==='voice'&&!st.voice)stopSpeak();render();return}
+ if(t.dataset.bubble){snd('click');try{const r=AB.bubbleSet(!st.bubble);if(r==='on'||r==='off'){st.bubble=r==='on';render()}else if(r==='perm')toast('Activa «Mostrar sobre otras aplicaciones» para ConvenioH12octubre y vuelve atrás.')}catch(e){}return}
+ if(t.dataset.appset){try{AB.openAppSettings()}catch(e){}return}
  if(t.dataset.exit){AB.exit();return}
+ if(t.dataset.admref){snd('click');if(admCode)admLoad(admCode);return}
+ if(t.dataset.admout){snd('click');admCode='';adm={data:null,msg:'',busy:false};go('mas');return}
 });
+if(PANEL){cur={v:'limpi'};st.v='limpi'}
 render();
+if(!PANEL)setTimeout(buzonPing,1500);

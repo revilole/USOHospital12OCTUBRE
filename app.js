@@ -78,7 +78,7 @@ function stopSpeak(){_speakingKey='';try{AB&&AB.stopSpeak&&AB.stopSpeak()}catch(
 function stopVideos(){try{document.querySelectorAll('video').forEach(v=>{try{v.pause()}catch(e){}})}catch(e){}}
 const VIDEOS_LIB={
   vac:{src:'videos/01_vacaciones_canosos.mp4',title:'Vacaciones, días extra y canosos',dur:'43 s',file:'USO_01_vacaciones_canosos.mp4'},
-  perm:{src:'videos/02_permisos_asuntos_propios.mp4?v=2',title:'Permisos retribuidos y asuntos propios (Convenio + BOE vigente)',dur:'57 s',file:'USO_02_permisos_asuntos_propios.mp4'},
+  perm:{src:'videos/02_permisos_asuntos_propios.mp4?v=3',title:'Permisos retribuidos y asuntos propios (Convenio + BOE vigente)',dur:'57 s',file:'USO_02_permisos_asuntos_propios.mp4'},
   bajas:{src:'videos/03_bajas_y_festivos.mp4',title:'Bajas médicas (IT) y trabajo en festivos',dur:'48 s',file:'USO_03_bajas_y_festivos.mp4'},
   jorn:{src:'videos/04_jornada_y_descansos.mp4',title:'Jornada anual y descansos',dur:'52 s',file:'USO_04_jornada_y_descansos.mp4'},
   sueldo:{src:'videos/05_sueldo_trienios_pagas.mp4',title:'Sueldo, trienios, pagas y pluses 2026',dur:'55 s',file:'USO_05_sueldo_trienios_pagas.mp4'},

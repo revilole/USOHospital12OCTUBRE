@@ -1,9 +1,9 @@
-/* USOHospital12OCTUBRE · web con contraseña. Caché v7.
+/* USOHospital12OCTUBRE · web con contraseña. Caché v8.
    Solo se guarda lo cifrado (vault.json) y la envoltura. Nunca el texto en claro.
    Borra SOLO sus propias cachés antiguas (limpi-h12-clave-*). */
 'use strict';
-const CACHE='limpi-h12-clave-v7';
-const OWN_OLD=['limpi-h12-clave-v1','limpi-h12-clave-v2','limpi-h12-clave-v3','limpi-h12-clave-v4','limpi-h12-clave-v5','limpi-h12-clave-v6'];
+const CACHE='limpi-h12-clave-v8';
+const OWN_OLD=['limpi-h12-clave-v1','limpi-h12-clave-v2','limpi-h12-clave-v3','limpi-h12-clave-v4','limpi-h12-clave-v5','limpi-h12-clave-v6','limpi-h12-clave-v7'];
 const ASSETS=[
   './',
   './index.html',
@@ -76,6 +76,7 @@ self.addEventListener('fetch',e=>{
   const url=new URL(req.url);
   if(url.origin!==self.location.origin)return;
   if(!url.pathname.startsWith(new URL('./',self.location.href).pathname))return;
+  if(/\/videos\//i.test(url.pathname))return;
   if(isForbidden(req.url)){
     e.respondWith(fetch(req).catch(()=>new Response('',{status:404,statusText:'Not Found'})));
     return;

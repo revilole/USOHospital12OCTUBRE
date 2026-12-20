@@ -375,3 +375,20 @@ body.panel .askbar{bottom:8px}
 @media (prefers-reduced-motion:reduce){
   .view.on,svg.lp-viva,svg.lp-viva .lp-ojo,svg.lp-viva.habla .lp-habla{animation:none!important}
 }
+
+/* ===== v1.5.5 · tarjetas de vídeos explicativos USO ===== */
+.vidcard{padding:0;overflow:hidden;border:2px solid #2B2A28;margin:10px 0 12px}
+.vidcard summary{list-style:none;cursor:pointer;padding:12px 14px;background:#2B2A28;color:#FFFFFF;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.vidcard summary::-webkit-details-marker{display:none}
+.vidcard[open] summary{background:#D7191A}
+.vidmeta{display:flex;flex-direction:column;gap:2px;min-width:0}
+.vidtag{font:700 13px/1.1 var(--bc);letter-spacing:.6px;text-transform:uppercase;color:#FFD6D6}
+.vidcard[open] .vidtag{color:#FFFFFF}
+.vidtit{font:400 20px/1.15 var(--an);letter-spacing:.3px;color:#FFFFFF}
+.vidbtn{flex:0 0 auto;background:#D7191A;color:#FFFFFF;border-radius:10px;padding:6px 12px;font:700 15px/1 var(--bc);text-transform:uppercase;letter-spacing:.4px}
+.vidcard[open] .vidbtn{background:#2B2A28}
+.vidcard[open] .vidbtn::after{content:" ▴"}
+.vidcard:not([open]) .vidbtn::after{content:" ▾"}
+.vidbody{padding:14px;background:#F7F5F3;display:flex;flex-direction:column;align-items:center;gap:10px}
+.vidbody video{width:100%;max-width:360px;max-height:70vh;border-radius:14px;background:#1A1918;display:block;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.viddl{text-decoration:none;text-align:center;font-size:17px;min-height:44px;display:flex;align-items:center;justify-content:center}

@@ -74,10 +74,32 @@ function speak(t,force,key){
   }catch(e){if(force)toast('No se ha podido iniciar la lectura en voz alta.')}
 }
 function stopSpeak(){_speakingKey='';try{AB&&AB.stopSpeak&&AB.stopSpeak()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
+
+function stopVideos(){try{document.querySelectorAll('video').forEach(v=>{try{v.pause()}catch(e){}})}catch(e){}}
+const VIDEOS_LIB={
+  vac:{src:'videos/01_vacaciones_canosos.mp4',title:'Vacaciones, días extra y canosos',dur:'43 s',file:'USO_01_vacaciones_canosos.mp4'},
+  perm:{src:'videos/02_permisos_asuntos_propios.mp4',title:'Permisos retribuidos y asuntos propios',dur:'47 s',file:'USO_02_permisos_asuntos_propios.mp4'},
+  bajas:{src:'videos/03_bajas_y_festivos.mp4',title:'Bajas médicas (IT) y trabajo en festivos',dur:'48 s',file:'USO_03_bajas_y_festivos.mp4'},
+  jorn:{src:'videos/04_jornada_y_descansos.mp4',title:'Jornada anual y descansos',dur:'52 s',file:'USO_04_jornada_y_descansos.mp4'},
+  sueldo:{src:'videos/05_sueldo_trienios_pagas.mp4',title:'Sueldo, trienios, pagas y pluses 2026',dur:'55 s',file:'USO_05_sueldo_trienios_pagas.mp4'},
+  guia:{src:'videos/06_como_usar_limpi_y_buzon.mp4',title:'Vídeo guía: cómo usar Limpi y el buzón',dur:'46 s',file:'USO_06_como_usar_limpi_y_buzon.mp4'}
+};
+const ART_VIDEOS={
+  fer17:'vac',fer64:'vac',fer65:'vac',
+  fer18:'perm',fer22:'perm',fer23:'perm',
+  fer19:'bajas',fer16:'bajas',fer21:'bajas',
+  fer14:'jorn',fer15:'jorn',
+  fer6:'sueldo',fer7:'sueldo',fer9:'sueldo',fer10:'sueldo',fer57:'sueldo',fer58:'sueldo',fer59:'sueldo',fer62:'sueldo',fer63:'sueldo'
+};
+function videoCardHtml(key,badge){
+  const v=VIDEOS_LIB[key];if(!v)return '';
+  const tag=badge||'Vídeo explicativo';
+  return `<details class="card vidcard" data-vidcard="${key}"><summary><div class="vidmeta"><span class="vidtag">${esc(tag)} · ${esc(v.dur)}</span><span class="vidtit">${esc(v.title)}</span></div><span class="vidbtn">Ver</span></summary><div class="vidbody"><video controls playsinline preload="metadata" src="${v.src}"></video><a class="btn full c-slate viddl" href="${v.src}" download="${v.file}">Descargar MP4 (WhatsApp)</a></div></details>`;
+}
 function toast(t){const x=$('#toast');x.textContent=t;x.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>x.style.display='none',3200)}
 /* navegación */
-function go(v,p,noPush){stopSpeak();if(v!=='admin'||cur.v!=='admin'){admCode='';adm={data:null,msg:'',busy:false}}if(!noPush&&(cur.v!==v||JSON.stringify(cur.p)!==JSON.stringify(p)))hist.push(cur);cur={v,p};st.v=v;render();window.scrollTo(0,0)}
-window.mcBack=function(){const ob=$('#origbox');if(ob){closeOrig();return '1'}stopSpeak();if(hist.length){cur=hist.pop();st.v=cur.v;render();window.scrollTo(0,0);return '1'}if(cur.v!=='home'){cur={v:'home'};st.v='home';render();window.scrollTo(0,0);return '1'}return '0'};
+function go(v,p,noPush){stopSpeak();stopVideos();if(v!=='admin'||cur.v!=='admin'){admCode='';adm={data:null,msg:'',busy:false}}if(!noPush&&(cur.v!==v||JSON.stringify(cur.p)!==JSON.stringify(p)))hist.push(cur);cur={v,p};st.v=v;render();window.scrollTo(0,0)}
+window.mcBack=function(){const ob=$('#origbox');if(ob){closeOrig();return '1'}stopSpeak();stopVideos();if(hist.length){cur=hist.pop();st.v=cur.v;render();window.scrollTo(0,0);return '1'}if(cur.v!=='home'){cur={v:'home'};st.v='home';render();window.scrollTo(0,0);return '1'}return '0'};
 const TABS=[['home','home','INICIO'],['limpi','LIMPI','LIMPI'],['leer','book','LEER'],['buzon','buzon','BUZÓN']];
 function tabs(){$('#tabs').innerHTML=TABS.map(([v,ic,l])=>`<button data-tab="${v}" class="${(cur.v===v||(v==='leer'&&cur.v==='art'))?'on':''}"><i>${ic==='LIMPI'?LIMPI:ICO[ic]}</i>${l}</button>`).join('')}
 const head=(t,ic)=>`<div class="vh"><button class="bk" data-back="1" aria-label="Volver">${ICO.back}</button>${ic?`<span class="mini">${ic}</span>`:''}<h2>${t}</h2></div>`;
@@ -210,6 +232,7 @@ function vArt(p){const o=BYID[p.id];if(!o)return vHome();const {a,dk,i}=o;const 
  const prev=d.arts[i-1],next=d.arts[i+1];
  return `${head(d.short,'')}<div class="ahead ${dkCls(dk)}"><div class="dn">${esc(d.name)}</div><div class="an">${esc(label(a))}</div><h2>${esc(a.title)}</h2>${a.cap?`<div class="cp">${esc(a.cap)}</div>`:''}</div>
  ${avisoHtml(a,dk)}${(a.scan||a.p.some(x=>x.ocr))?`<div class="ocrw big">⚠ ${a.scan?'Este documento está escaneado y se ha copiado a mano':'Parte de este apartado sale de una página escaneada (imagen)'}: puede tener errores. Los párrafos marcados con borde discontinuo son los dudosos. Compruébalo en el PDF oficial.</div>`:''}
+ ${ART_VIDEOS[a.id]?videoCardHtml(ART_VIDEOS[a.id]):''}
  <div class="tools"><button data-fs="-1">A−</button><button data-fs="1">A+</button><button data-readart="1">${ICO.speaker}LEER</button>${a.p.some(x=>!x.row&&x.tab&&x.tab[0]&&(x.tab[0].length>=4||(x.tab[0].length===3&&x.tab.some(r=>r.join(' ').length>40)))||a.dias)?`<button class="tvw" data-tview="1">Ver como tabla</button>`:''}${a.img?`<button class="btn op c-blue" data-orig="${esc(a.img)}">Ver original</button>`:''}</div>
  <article class="atext">${body}</article>
  
@@ -270,13 +293,14 @@ window.bubbleEstado=function(s){st.bubble=(s==='on');if(s==='denied')toast('No h
 function vMas(){const T=(k,l)=>`<div class="sw"><span>${l}</span><button class="tg ${st[k]?'on':''}" data-tg="${k}" aria-label="${l}"></button></div>`;
  return `${head('Más',ICO.gear)}<div class="card">${T('sound','Sonidos')}${T('voice','Limpi habla en voz alta')}${T('s19','Buscar también en el Sector 2019')}<div class="sw"><span>Tamaño de letra</span><div class="fsz">${[[1,'A'],[1.15,'A+'],[1.3,'A++'],[1.45,'A+++']].map(([v,l])=>`<button data-fsz="${v}" class="${st.fs===v?'on':''}">${l}</button>`).join('')}</div></div></div>
  ${AB&&AB.bubbleSet?vBurbuja():''}
+ ${videoCardHtml('guia','Vídeo guía')}
  <div class="card"><div class="fu"><b>FUENTES DE LOS TEXTOS</b><span>Los convenios vienen del Boletín Oficial de la Comunidad de Madrid (BOCM). El pliego, del Portal de Contratación Pública de la Comunidad de Madrid. La app funciona sin internet. Solo el Buzón usa internet, y al abrirla manda una vez al día un aviso anónimo para contar cuánta gente la usa (sin nombre ni número).</span></div>
  ${['fer','sec','s19','pli'].map(dk=>`<div class="fu"><b>${esc(D[dk].short)}</b><span>${esc(D[dk].src)}</span><code>${esc(D[dk].url)}</code>${D[dk].url2?`<code>${esc(D[dk].url2)}</code>`:''}</div>`).join('')}
  <div class="fu"><b>Acta de revisión salarial 12-03-2020</b><span>Citada en el pliego del hospital. No está publicada en el BOCM; mira el Anexo III de SERVEO.</span></div>
  <div class="fu"><b>SERVEO y Ferroser</b><span>El convenio del hospital se publicó con el nombre de la anterior empresa (Ferroser Servicios Auxiliares, S. A.); hoy la empresa es SERVEO. Los artículos se copian tal como salen en el BOCM, por eso en el texto sigue poniendo Ferroser.</span></div>
  <div class="fu"><b>Pliego: lo que no está</b><span>La relación de personal del Anexo II (listado 2021) está en el pliego, agrupada por centro. En algunas filas la columna de carrera se marca como «ilegible» porque el escaneo la tapa. Las páginas escaneadas del protocolo llevan el aviso ⚠ porque pueden tener errores.</span></div></div>
- <button class="btn full c-dark" data-go="cred">Créditos</button><button class="btn full c-slate" data-updcache="1">Actualizar versión / limpiar caché</button><button class="btn full c-red" data-logout="1">Cerrar sesión</button><div class="help" style="text-align:center">Versión 1.5.4 · Web con contraseña</div>${AB&&AB.exit?'<button class="btn full c-red" data-exit="1">Salir</button>':''}<button class="admlink" data-go="admin">Administrador</button>`}
-function vCred(){return `${head('Créditos','')}<div class="card cred">${LIMPI}<h2>USOHospital12OCTUBRE</h2><div class="v">Versión 1.5.4 · Web con contraseña</div>
+ <button class="btn full c-dark" data-go="cred">Créditos</button><button class="btn full c-slate" data-updcache="1">Actualizar versión / limpiar caché</button><button class="btn full c-red" data-logout="1">Cerrar sesión</button><div class="help" style="text-align:center">Versión 1.5.5 · Web con contraseña</div>${AB&&AB.exit?'<button class="btn full c-red" data-exit="1">Salir</button>':''}<button class="admlink" data-go="admin">Administrador</button>`}
+function vCred(){return `${head('Créditos','')}<div class="card cred">${LIMPI}<h2>USOHospital12OCTUBRE</h2><div class="v">Versión 1.5.5 · Web con contraseña</div>
  <div class="copy">© 2026 Oliver Soria Rubio.<br>Todos los derechos reservados.</div>
  <div class="colab">Con la colaboración de Carlos Garrido</div>
  <div class="fu" style="text-align:left"><b>Textos de los convenios</b><span>BOCM nº 8, 10 de enero de 2015 (convenio de SERVEO · Hospital 12 de Octubre, publicado con el nombre de la anterior empresa, Ferroser).<br>BOCM nº 228, 24 de septiembre de 2022 (Sector Limpieza de Edificios y Locales de Madrid).<br>BOCM nº 52, 3 de marzo de 2025 (revisión salarial 2025 del Sector).<br>BOCM nº 70, 23 de marzo de 2019 (Sector, versión anterior).</span></div>
@@ -285,6 +309,7 @@ function vCred(){return `${head('Créditos','')}<div class="card cred">${LIMPI}<
  <div class="fu" style="text-align:left"><b>Letras</b><span>Anton y Barlow Condensed (licencia SIL Open Font).</span></div></div>`}
 /* BUZÓN */
 function vBuzon(){const ok=buzonOk();return `${head('Buzón',ICO.buzon)}<div class="help bzh"><b>Anónimo:</b> no se guarda tu nombre ni tu número. Necesita internet.</div>
+ ${videoCardHtml('guia','Vídeo guía')}
  ${ok?'':'<div class="bzst bzoff">Buzón aún no conectado. Todavía no se pueden mandar sugerencias.</div>'}
  <form id="bzf" class="card bzc"><label for="bzt" class="bzl">Tu sugerencia para la app</label><textarea id="bzt" maxlength="1000" rows="7" placeholder="Escribe aquí tu idea, lo que falta o lo que está mal…">${esc(bzDraft)}</textarea><div class="bzn" id="bzn">${bzDraft.length} / 1000</div>
  <button type="submit" id="bzsend" class="btn full c-red bzsend" ${ok&&!bzBusy?'':'disabled'}>${bzBusy?'Enviando…':`${ICO.send} Enviar`}</button></form><div id="bzmsg">${bzMsg}</div>`}
@@ -340,7 +365,7 @@ function aplicarTamanoLetra(){const f=[1,1.15,1.3,1.45].includes(+st.fs)?+st.fs:
 function render(){aplicarTamanoLetra();
  const v=cur.v,p=cur.p;let h='';
  if(v==='home')h=vHome();else if(v==='limpi')h=vLimpi();else if(v==='leer')h=vLeer(p);else if(v==='art')h=vArt(p);else if(v==='comp')h=vComp();else if(v==='topic')h=vTopic(p);else if(v==='tablas')h=vTablas();else if(v==='resumen')h=vResumen(p);else if(v==='mas')h=vMas();else if(v==='cred')h=vCred();else if(v==='buzon')h=vBuzon();else if(v==='admin')h=vAdmin();
- $('#app').innerHTML=`<section class="view on" id="v-${v}">${h}</section>`;tabs();setTimeout(markWideTables,0);
+ $('#app').innerHTML=`<section class="view on" id="v-${v}">${h}</section>`;tabs();setTimeout(markWideTables,0);document.querySelectorAll('details.vidcard').forEach(d=>d.addEventListener('toggle',()=>{if(!d.open){const vd=d.querySelector('video');if(vd)try{vd.pause()}catch(e){}}}));
  if(v==='art'&&p&&p.pi!=null){setTimeout(()=>{
    let el=document.querySelector(`.atext [data-pi="${p.pi}"]`);
    if(!el&&BYID[p.id]){

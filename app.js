@@ -85,18 +85,20 @@ const VIDEOS_LIB={
   guia:{src:'videos/06_como_usar_limpi_y_buzon.mp4',title:'Vídeo guía: cómo usar Limpi y el buzón',dur:'46 s',file:'USO_06_como_usar_limpi_y_buzon.mp4'},
   pli_zonas:{src:'videos/07_pliego_contrato_y_zonas.mp4',title:'El Pliego del 12 de Octubre: contrato, centros y zonas',dur:'75 s',file:'USO_07_pliego_contrato_y_zonas.mp4'},
   pli_anexo2:{src:'videos/08_pliego_plantilla_anexo_ii.mp4',title:'Plantilla y puestos del Anexo II (y sustituciones)',dur:'66 s',file:'USO_08_pliego_plantilla_anexo_ii.mp4'},
-  pli_calidad:{src:'videos/09_pliego_medios_calidad_y_derechos.mp4',title:'Medios, uniformidad, calidad y garantías laborales',dur:'61 s',file:'USO_09_pliego_medios_calidad_y_derechos.mp4'}
+  pli_calidad:{src:'videos/09_pliego_medios_calidad_y_derechos.mp4',title:'Medios, uniformidad, calidad y garantías laborales',dur:'61 s',file:'USO_09_pliego_medios_calidad_y_derechos.mp4'},
+  bis:{src:'videos/10_festivos_compensados_y_bisiestos.mp4',title:'Festivos, bisiestos y quincenales en vacaciones',dur:'97 s',file:'USO_10_festivos_compensados_y_bisiestos.mp4'}
 };
 const ART_VIDEOS={
-  fer17:'vac',fer64:'vac',fer65:'vac',
+  fer17:['vac','bis'],fer64:'vac',fer65:'vac',
   fer18:'perm',fer22:'perm',fer23:'perm',
-  fer19:'bajas',fer16:'bajas',fer21:'bajas',
-  fer14:'jorn',fer15:'jorn',
+  fer19:'bajas',fer16:['bajas','bis'],fer21:['bajas','bis'],
+  fer14:['jorn','bis'],fer15:'jorn',
   fer6:'sueldo',fer7:'sueldo',fer9:'sueldo',fer10:'sueldo',fer57:'sueldo',fer58:'sueldo',fer59:'sueldo',fer62:'sueldo',fer63:'sueldo',
   pli0:'pli_zonas',pli1:'pli_zonas',pli23:'pli_zonas',pli24:'pli_zonas',pli29:'pli_zonas',pli30:'pli_zonas',pli31:'pli_zonas',pli32:'pli_zonas',pli33:'pli_zonas',pli39:'pli_zonas',pli40:'pli_zonas',pli41:'pli_zonas',pli65:'pli_zonas',pli124:'pli_zonas',pli125:'pli_zonas',pli126:'pli_zonas',
   pli2:'pli_anexo2',pli6:'pli_anexo2',pli25:'pli_anexo2',
   pli4:'pli_calidad',pli5:'pli_calidad',pli7:'pli_calidad',pli18:'pli_calidad',pli19:'pli_calidad',pli20:'pli_calidad',pli21:'pli_calidad',pli22:'pli_calidad',pli26:'pli_calidad',pli37:'pli_calidad',pli44:'pli_calidad',pli45:'pli_calidad',pli68:'pli_calidad',pli73:'pli_calidad'
 };
+function artVideosHtml(id){const k=ART_VIDEOS[id];if(!k)return '';return (Array.isArray(k)?k:[k]).map(x=>videoCardHtml(x)).join('');}
 function videoCardHtml(key,badge){
   const v=VIDEOS_LIB[key];if(!v)return '';
   const tag=badge||'Vídeo explicativo';
@@ -238,7 +240,7 @@ function vArt(p){const o=BYID[p.id];if(!o)return vHome();const {a,dk,i}=o;const 
  const prev=d.arts[i-1],next=d.arts[i+1];
  return `${head(d.short,'')}<div class="ahead ${dkCls(dk)}"><div class="dn">${esc(d.name)}</div><div class="an">${esc(label(a))}</div><h2>${esc(a.title)}</h2>${a.cap?`<div class="cp">${esc(a.cap)}</div>`:''}</div>
  ${avisoHtml(a,dk)}${(a.scan||a.p.some(x=>x.ocr))?`<div class="ocrw big">⚠ ${a.scan?'Este documento está escaneado y se ha copiado a mano':'Parte de este apartado sale de una página escaneada (imagen)'}: puede tener errores. Los párrafos marcados con borde discontinuo son los dudosos. Compruébalo en el PDF oficial.</div>`:''}
- ${ART_VIDEOS[a.id]?videoCardHtml(ART_VIDEOS[a.id]):''}
+ ${artVideosHtml(a.id)}
  <div class="tools"><button data-fs="-1">A−</button><button data-fs="1">A+</button><button data-readart="1">${ICO.speaker}LEER</button>${a.p.some(x=>!x.row&&x.tab&&x.tab[0]&&(x.tab[0].length>=4||(x.tab[0].length===3&&x.tab.some(r=>r.join(' ').length>40)))||a.dias)?`<button class="tvw" data-tview="1">Ver como tabla</button>`:''}${a.img?`<button class="btn op c-blue" data-orig="${esc(a.img)}">Ver original</button>`:''}</div>
  <article class="atext">${body}</article>
  

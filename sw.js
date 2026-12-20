@@ -1,10 +1,10 @@
-/* USOHospital12OCTUBRE · web con contraseña. Caché v4.
+/* USOHospital12OCTUBRE · web con contraseña. Caché v5.
    Solo se guarda lo cifrado (vault.json) y la envoltura. Nunca el texto en claro.
    Las dos webs comparten el dominio revilole.github.io y, por tanto, el almacén de cachés:
    cada una borra SOLO sus propias cachés antiguas, nunca las de la otra web. */
 'use strict';
-const CACHE='limpi-h12-clave-v4';
-const OWN_OLD=['limpi-h12-clave-v1','limpi-h12-clave-v2','limpi-h12-clave-v3'];
+const CACHE='limpi-h12-clave-v5';
+const OWN_OLD=['limpi-h12-clave-v1','limpi-h12-clave-v2','limpi-h12-clave-v3','limpi-h12-clave-v4'];
 const ASSETS=[
   './',
   './index.html',

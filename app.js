@@ -9,9 +9,9 @@ if(PANEL)document.body.classList.add('panel');
    Pega aquí la URL de la aplicación web de Google Apps Script (acaba en /exec).
    Vacía = el buzón sale «aún no conectado» y no se manda ningún aviso.
    El código de administrador NO va aquí: solo está en Google. */
-const BUZON_URL='';
+const BUZON_URL='https://script.google.com/macros/s/AKfycbzedy0UL-TKOxVE2mjbebPTRKd47HzM2NfECJLJp6K8VFoGQPxSI1YSz12Ykjc11JVe/exec';
 ICO.buzon='<svg viewBox="0 0 32 32"><path d="M9 7h14a6 6 0 0 1 6 6v10H3V13a6 6 0 0 1 6-6z" fill="#FFFFFF" stroke="#1A1918" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 7a6 6 0 0 1 6 6v10" fill="none" stroke="#1A1918" stroke-width="1.8"/><path d="M6 14h6" stroke="#1A1918" stroke-width="1.8" stroke-linecap="round"/><path d="M16 23v6" stroke="#1A1918" stroke-width="2.4" stroke-linecap="round"/><path d="M21 13V5h5v3h-5" fill="#D7191A" stroke="#1A1918" stroke-width="1.6" stroke-linejoin="round"/><path d="M18 16h8" stroke="#D7191A" stroke-width="2.2" stroke-linecap="round"/></svg>';
-const APP_ID='APK';
+const APP_ID='Web-USO';
 function buzonOk(){return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(BUZON_URL)}
 let bzN=0;const bzCb={};
 window.buzonResp=function(id,status,text){const f=bzCb[id];if(f){delete bzCb[id];f(+status,String(text||''))}};

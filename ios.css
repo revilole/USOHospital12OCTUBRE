@@ -1,4 +1,4 @@
-/* ConvenioH12octubre · iPhone: muesca y barra de inicio */
+/* USOHospital12OCTUBRE · móvil y muesca / barra inferior */
 html{height:100%}
 body{
   padding-top:env(safe-area-inset-top,0px);
@@ -22,6 +22,7 @@ body::before{
 }
 #toast{bottom:calc(106px + env(safe-area-inset-bottom,0px))}
 .askbar{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+body.panel .askbar{bottom:calc(8px + env(safe-area-inset-bottom,0px))}
 .michint{
   margin:10px 4px 0;
   padding:10px 12px;

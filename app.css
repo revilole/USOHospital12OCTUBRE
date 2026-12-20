@@ -1,8 +1,8 @@
-/* ConvenioH12octubre · estilo maqueta A · © 2026 Oliver Soria Rubio */
-@font-face{font-family:'ANTON';src:url(fonts/Anton-Regular.ttf) format('truetype');font-display:block}
-@font-face{font-family:'BC';font-weight:600;src:url(fonts/BarlowCondensed-SemiBold.ttf) format('truetype');font-display:block}
-@font-face{font-family:'BC';font-weight:700;src:url(fonts/BarlowCondensed-Bold.ttf) format('truetype');font-display:block}
-@font-face{font-family:'BC';font-weight:700;font-style:italic;src:url(fonts/BarlowCondensed-BoldItalic.ttf) format('truetype');font-display:block}
+/* USOHospital12OCTUBRE · estilo maqueta A · © 2026 Oliver Soria Rubio */
+@font-face{font-family:'ANTON';src:url(fonts/Anton-Regular.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'BC';font-weight:600;src:url(fonts/BarlowCondensed-SemiBold.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'BC';font-weight:700;src:url(fonts/BarlowCondensed-Bold.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'BC';font-weight:700;font-style:italic;src:url(fonts/BarlowCondensed-BoldItalic.ttf) format('truetype');font-display:swap}
 :root{--ink:#1A1918;--blue:#2B2A28;--mut:#2B2A28;--an:'ANTON','BC',sans-serif;--bc:'BC','Arial Narrow',sans-serif;--fs:1;
  --fer:#D7191A;--ferd:#A50F0E;--sec:#D7191A;--secd:#D7191A;--s19:#2B2A28;--s19d:#2B2A28}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -354,3 +354,24 @@ svg.lp-viva.habla .lp-feliz{display:inline}
 .rlink b{display:block;font:400 20px/1.15 var(--an);color:#2B2A28;margin-bottom:4px}
 .rlink code{display:block;font:600 15px/1.25 monospace;color:#1A1918;background:#F5F1F0;padding:6px 8px;border-radius:10px;overflow-wrap:anywhere}
 .rans .rgrp{margin:8px 0}.rans h4{font-size:20px;margin:0 0 4px}
+
+/* ===== v1.5.3 · correcciones y pulido móvil ===== */
+.uso img{max-width:100%;object-fit:contain}
+.bub{min-width:0;overflow-wrap:anywhere}
+.arow b,.row .t{min-width:0;flex:1;overflow-wrap:anywhere}
+.tools{flex-wrap:wrap}
+.tools button{flex:1 1 auto;min-width:68px;padding:6px 10px}
+.sw{flex-wrap:wrap;row-gap:8px;padding:6px 0}
+.fsz{flex-wrap:wrap}
+.fsz button{min-width:48px;padding:0 10px}
+.atext .tw{overflow:visible;border:0;border-radius:0;margin:10px 0}
+.atext .flash,.tcard.flash{animation:flash 2.4s ease-out;border-radius:12px}
+.fltwrap{position:relative;margin:0 0 12px}
+.fltwrap .flt{margin:0;padding-right:52px}
+.fltclr{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:42px;height:42px;border:0;border-radius:12px;background:#F5F1F0;color:#2B2A28;font:700 28px/1 var(--bc);display:flex;align-items:center;justify-content:center}
+.fltclr[hidden]{display:none}
+.bzn.warn{color:#D7191A}
+body.panel .askbar{bottom:8px}
+@media (prefers-reduced-motion:reduce){
+  .view.on,svg.lp-viva,svg.lp-viva .lp-ojo,svg.lp-viva.habla .lp-habla{animation:none!important}
+}

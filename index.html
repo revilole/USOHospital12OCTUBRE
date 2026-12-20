@@ -12,7 +12,6 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="icon" href="data:,">
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="ios.css">
 <link rel="stylesheet" href="lock.css">
@@ -25,15 +24,19 @@
     <p class="locktxt">Esta página está protegida. Escribe la contraseña para entrar. Solo pueden usarla las personas que la tengan.</p>
     <form id="lockform" autocomplete="on">
       <label class="locklab" for="pw">Contraseña</label>
-      <input id="pw" name="password" type="password" autocomplete="current-password" enterkeyhint="go" required>
+      <div class="pwrow">
+        <input id="pw" name="password" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" required>
+        <button type="button" id="pwtog" class="pwtog" aria-label="Mostrar contraseña" aria-pressed="false">Ver</button>
+      </div>
       <button type="submit" id="lockbtn" class="lockbtn">Entrar</button>
     </form>
-    <p id="lockerr" class="lockerr" hidden>La contraseña no es correcta. No se ha abierto ningún dato.</p>
+    <p id="lockerr" class="lockerr" role="alert" hidden>La contraseña no es correcta. No se ha abierto ningún dato.</p>
+    <button type="button" id="lockupd" class="lockupd">Actualizar versión / limpiar caché</button>
   </div>
 </div>
 <main id="app" hidden></main>
 <nav id="tabs" hidden></nav>
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 <script src="icons_base.js"></script>
 <script src="icons.js"></script>
 <script src="engine.js"></script>

@@ -57,6 +57,20 @@ function loadScript(src){
   });
 }
 
+window.limpiLimpiarCache=async function(){
+  try{
+    if('caches' in window){
+      const ks=await caches.keys();
+      await Promise.all(ks.filter(k=>/^limpi-h12-clave-/.test(k)).map(k=>caches.delete(k)));
+    }
+    if('serviceWorker' in navigator){
+      const regs=await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r=>r.unregister()));
+    }
+  }catch(e){}
+  location.reload();
+};
+
 window.limpiCerrar=function(){
   try{
     if(window.TABLAS_USO){
@@ -114,18 +128,43 @@ document.addEventListener('DOMContentLoaded',()=>{
   const form=document.getElementById('lockform');
   const inp=document.getElementById('pw');
   const btn=document.getElementById('lockbtn');
+  const tog=document.getElementById('pwtog');
+  const upd=document.getElementById('lockupd');
+  if(tog&&inp){
+    tog.addEventListener('click',()=>{
+      const show=inp.type==='password';
+      inp.type=show?'text':'password';
+      tog.textContent=show?'Ocultar':'Ver';
+      tog.setAttribute('aria-pressed',show?'true':'false');
+      tog.setAttribute('aria-label',show?'Ocultar contraseña':'Mostrar contraseña');
+      inp.focus();
+    });
+  }
+  if(upd){
+    upd.addEventListener('click',()=>{
+      upd.disabled=true;
+      upd.textContent='Actualizando…';
+      window.limpiLimpiarCache();
+    });
+  }
   if(!form||!inp)return;
   form.addEventListener('submit', async ev=>{
     ev.preventDefault();
     setErr(false);
-    const password=String(inp.value||'');
+    const password=String(inp.value||'').trim();
     inp.value='';
-    if(!password){setErr(true);return}
+    if(inp.type!=='password'){
+      inp.type='password';
+      if(tog){tog.textContent='Ver';tog.setAttribute('aria-pressed','false');tog.setAttribute('aria-label','Mostrar contraseña');}
+    }
+    if(!password){setErr(true);inp.focus();return}
     btn.disabled=true;
     const prev=btn.textContent;
     btn.textContent='Abriendo…';
+    let ok=false;
     try{
       await unlock(password);
+      ok=true;
     }catch(err){
       setErr(true, err&&err.code==='no-net'?MSG_NET:MSG_PW);
       /* ensure nothing from a failed attempt remains */
@@ -135,7 +174,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       forgetKeyMaterial();
       btn.disabled=false;
       btn.textContent=prev;
-      inp.focus();
+      if(!ok) inp.focus();
     }
   });
   setTimeout(()=>inp.focus(),200);

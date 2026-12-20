@@ -1,9 +1,9 @@
-/* USOHospital12OCTUBRE · web con contraseña. Caché v9.
+/* USOHospital12OCTUBRE · web con contraseña. Caché v10.
    Solo se guarda lo cifrado (vault.json) y la envoltura. Nunca el texto en claro.
    Borra SOLO sus propias cachés antiguas (limpi-h12-clave-*). */
 'use strict';
-const CACHE='limpi-h12-clave-v9';
-const OWN_OLD=['limpi-h12-clave-v1','limpi-h12-clave-v2','limpi-h12-clave-v3','limpi-h12-clave-v4','limpi-h12-clave-v5','limpi-h12-clave-v6','limpi-h12-clave-v7','limpi-h12-clave-v8'];
+const CACHE='limpi-h12-clave-v10';
+const OWN_OLD=['limpi-h12-clave-v1','limpi-h12-clave-v2','limpi-h12-clave-v3','limpi-h12-clave-v4','limpi-h12-clave-v5','limpi-h12-clave-v6','limpi-h12-clave-v7','limpi-h12-clave-v8','limpi-h12-clave-v9'];
 const ASSETS=[
   './',
   './index.html',

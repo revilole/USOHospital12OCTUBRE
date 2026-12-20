@@ -82,14 +82,20 @@ const VIDEOS_LIB={
   bajas:{src:'videos/03_bajas_y_festivos.mp4',title:'Bajas médicas (IT) y trabajo en festivos',dur:'48 s',file:'USO_03_bajas_y_festivos.mp4'},
   jorn:{src:'videos/04_jornada_y_descansos.mp4',title:'Jornada anual y descansos',dur:'52 s',file:'USO_04_jornada_y_descansos.mp4'},
   sueldo:{src:'videos/05_sueldo_trienios_pagas.mp4',title:'Sueldo, trienios, pagas y pluses 2026',dur:'55 s',file:'USO_05_sueldo_trienios_pagas.mp4'},
-  guia:{src:'videos/06_como_usar_limpi_y_buzon.mp4',title:'Vídeo guía: cómo usar Limpi y el buzón',dur:'46 s',file:'USO_06_como_usar_limpi_y_buzon.mp4'}
+  guia:{src:'videos/06_como_usar_limpi_y_buzon.mp4',title:'Vídeo guía: cómo usar Limpi y el buzón',dur:'46 s',file:'USO_06_como_usar_limpi_y_buzon.mp4'},
+  pli_zonas:{src:'videos/07_pliego_contrato_y_zonas.mp4',title:'El Pliego del 12 de Octubre: contrato, centros y zonas',dur:'75 s',file:'USO_07_pliego_contrato_y_zonas.mp4'},
+  pli_anexo2:{src:'videos/08_pliego_plantilla_anexo_ii.mp4',title:'Plantilla y puestos del Anexo II (y sustituciones)',dur:'66 s',file:'USO_08_pliego_plantilla_anexo_ii.mp4'},
+  pli_calidad:{src:'videos/09_pliego_medios_calidad_y_derechos.mp4',title:'Medios, uniformidad, calidad y garantías laborales',dur:'61 s',file:'USO_09_pliego_medios_calidad_y_derechos.mp4'}
 };
 const ART_VIDEOS={
   fer17:'vac',fer64:'vac',fer65:'vac',
   fer18:'perm',fer22:'perm',fer23:'perm',
   fer19:'bajas',fer16:'bajas',fer21:'bajas',
   fer14:'jorn',fer15:'jorn',
-  fer6:'sueldo',fer7:'sueldo',fer9:'sueldo',fer10:'sueldo',fer57:'sueldo',fer58:'sueldo',fer59:'sueldo',fer62:'sueldo',fer63:'sueldo'
+  fer6:'sueldo',fer7:'sueldo',fer9:'sueldo',fer10:'sueldo',fer57:'sueldo',fer58:'sueldo',fer59:'sueldo',fer62:'sueldo',fer63:'sueldo',
+  pli0:'pli_zonas',pli1:'pli_zonas',pli23:'pli_zonas',pli24:'pli_zonas',pli29:'pli_zonas',pli30:'pli_zonas',pli31:'pli_zonas',pli32:'pli_zonas',pli33:'pli_zonas',pli39:'pli_zonas',pli40:'pli_zonas',pli41:'pli_zonas',pli65:'pli_zonas',pli124:'pli_zonas',pli125:'pli_zonas',pli126:'pli_zonas',
+  pli2:'pli_anexo2',pli6:'pli_anexo2',pli25:'pli_anexo2',
+  pli4:'pli_calidad',pli5:'pli_calidad',pli7:'pli_calidad',pli18:'pli_calidad',pli19:'pli_calidad',pli20:'pli_calidad',pli21:'pli_calidad',pli22:'pli_calidad',pli26:'pli_calidad',pli37:'pli_calidad',pli44:'pli_calidad',pli45:'pli_calidad',pli68:'pli_calidad',pli73:'pli_calidad'
 };
 function videoCardHtml(key,badge){
   const v=VIDEOS_LIB[key];if(!v)return '';

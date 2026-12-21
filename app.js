@@ -86,13 +86,14 @@ const VIDEOS_LIB={
   pli_zonas:{src:'videos/07_pliego_contrato_y_zonas.mp4',title:'El Pliego del 12 de Octubre: contrato, centros y zonas',dur:'75 s',file:'USO_07_pliego_contrato_y_zonas.mp4'},
   pli_anexo2:{src:'videos/08_pliego_plantilla_anexo_ii.mp4',title:'Plantilla y puestos del Anexo II (y sustituciones)',dur:'66 s',file:'USO_08_pliego_plantilla_anexo_ii.mp4'},
   pli_calidad:{src:'videos/09_pliego_medios_calidad_y_derechos.mp4',title:'Medios, uniformidad, calidad y garantías laborales',dur:'61 s',file:'USO_09_pliego_medios_calidad_y_derechos.mp4'},
-  bis:{src:'videos/10_festivos_compensados_y_bisiestos.mp4',title:'Festivos, bisiestos y quincenales en vacaciones',dur:'97 s',file:'USO_10_festivos_compensados_y_bisiestos.mp4'}
+  bis:{src:'videos/10_festivos_compensados_y_bisiestos.mp4',title:'Festivos, bisiestos y quincenales en vacaciones',dur:'97 s',file:'USO_10_festivos_compensados_y_bisiestos.mp4'},
+  nav:{src:'videos/11_navidad_quincenal_serveo.mp4',title:'Navidad SERVEO: ¿dónde está el día quincenal?',dur:'95 s',file:'USO_11_navidad_quincenal_serveo.mp4'}
 };
 const ART_VIDEOS={
   fer17:['vac','bis'],fer64:'vac',fer65:'vac',
-  fer18:'perm',fer22:'perm',fer23:'perm',
-  fer19:'bajas',fer16:['bajas','bis'],fer21:['bajas','bis'],
-  fer14:['jorn','bis'],fer15:'jorn',
+  fer18:['perm','nav'],fer22:'perm',fer23:'perm',
+  fer19:'bajas',fer16:['bajas','bis'],fer21:['bajas','bis','nav'],
+  fer14:['jorn','bis','nav'],fer15:'jorn',
   fer6:'sueldo',fer7:'sueldo',fer9:'sueldo',fer10:'sueldo',fer57:'sueldo',fer58:'sueldo',fer59:'sueldo',fer62:'sueldo',fer63:'sueldo',
   pli0:'pli_zonas',pli1:'pli_zonas',pli23:'pli_zonas',pli24:'pli_zonas',pli29:'pli_zonas',pli30:'pli_zonas',pli31:'pli_zonas',pli32:'pli_zonas',pli33:'pli_zonas',pli39:'pli_zonas',pli40:'pli_zonas',pli41:'pli_zonas',pli65:'pli_zonas',pli124:'pli_zonas',pli125:'pli_zonas',pli126:'pli_zonas',
   pli2:'pli_anexo2',pli6:'pli_anexo2',pli25:'pli_anexo2',
@@ -120,6 +121,7 @@ function vHome(){return `<div class="uso"><img src="uso-logo.jpg" alt="USO · Un
 <div class="hex">Por ejemplo: <button data-q="¿Cuántos días de vacaciones tengo?">¿Cuántos días de vacaciones tengo?</button></div></div>
 <div class="grid2">${tile('leer:'+(st.scope==='pli'?'todo':st.scope),'','book','Leer','Los convenios, artículo a artículo')}${tile('leer:pli','pli','doc','Pliego','El contrato de limpieza del hospital')}${tile('buzon','','buzon','Buzón','Tus ideas para la app, sin nombre')}${tile('tablas','','table','Tablas','Sueldos, puestos y superficies')}</div>
 ${tile('resumen','pli','doc','Resumen / Pliegos','Funciones de limpieza, ropa sucia Ilunion, kilos y jaulas',true)}
+${tile('casos','','table','Casos especiales','Bisiestos, festivos compensados y Navidad: el día quincenal',true)}
 <button class="masb" data-go="mas"><i>${ICO.gear}</i>MÁS · ajustes, fuentes y créditos</button>`}
 /* LIMPI */
 const QUICK=['¿Cuántos días de vacaciones tengo?','¿Cómo pido los asuntos propios?','¿Qué cobro si estoy de baja?','¿Por qué cobro el festivo?','¿Dónde dice la jornada anual?','¿Qué permiso tengo si fallece un familiar?','¿Cómo funcionan los trienios?','¿Cuántas horas sindicales hay?'];
@@ -315,6 +317,9 @@ function vCred(){return `${head('Créditos','')}<div class="card cred">${LIMPI}<
  <div class="fu" style="text-align:left"><b>Pliego de limpieza H.U. 12 de Octubre (lote 2)</b><span>Portal de Contratación Pública de la Comunidad de Madrid, expediente PA SER-7/2022 (A/SER-005581/2022), publicado el 9 de septiembre de 2022.<br>Adjudicación a SERVEO: 14 de abril de 2023. Formalización: BOCM nº 151, 27 de junio de 2023.<br>Modificación nº 1: 23 de septiembre de 2024.</span></div>
  <div class="fu" style="text-align:left"><b>Logo de USO</b><span>Unión Sindical Obrera (uso.es), archivo «USO-logo.jpg» de Wikimedia Commons, licencia CC BY-SA 4.0.</span></div>
  <div class="fu" style="text-align:left"><b>Letras</b><span>Anton y Barlow Condensed (licencia SIL Open Font).</span></div></div>`}
+function vCasos(){return `${head('Casos especiales',ICO.table)}<div class="help">Situaciones del año que cambian tu cuenta de descansos (Art. 14 · 1.533 h/año · 146 días libres). Convenio SERVEO.</div>
+ ${videoCardHtml('bis','Caso especial')}
+ ${videoCardHtml('nav','Caso especial')}`}
 /* BUZÓN */
 function vBuzon(){const ok=buzonOk();return `${head('Buzón',ICO.buzon)}<div class="help bzh"><b>Anónimo:</b> no se guarda tu nombre ni tu número. Necesita internet.</div>
  ${videoCardHtml('guia','Vídeo guía')}
@@ -372,7 +377,7 @@ function aplicarTamanoLetra(){const f=[1,1.15,1.3,1.45].includes(+st.fs)?+st.fs:
  for(const sel of ['#app','#tabs','#toast']){const el=$(sel);if(el)el.style.zoom=''}}
 function render(){aplicarTamanoLetra();
  const v=cur.v,p=cur.p;let h='';
- if(v==='home')h=vHome();else if(v==='limpi')h=vLimpi();else if(v==='leer')h=vLeer(p);else if(v==='art')h=vArt(p);else if(v==='comp')h=vComp();else if(v==='topic')h=vTopic(p);else if(v==='tablas')h=vTablas();else if(v==='resumen')h=vResumen(p);else if(v==='mas')h=vMas();else if(v==='cred')h=vCred();else if(v==='buzon')h=vBuzon();else if(v==='admin')h=vAdmin();
+ if(v==='home')h=vHome();else if(v==='limpi')h=vLimpi();else if(v==='leer')h=vLeer(p);else if(v==='art')h=vArt(p);else if(v==='comp')h=vComp();else if(v==='topic')h=vTopic(p);else if(v==='tablas')h=vTablas();else if(v==='resumen')h=vResumen(p);else if(v==='mas')h=vMas();else if(v==='casos')h=vCasos();else if(v==='cred')h=vCred();else if(v==='buzon')h=vBuzon();else if(v==='admin')h=vAdmin();
  $('#app').innerHTML=`<section class="view on" id="v-${v}">${h}</section>`;tabs();setTimeout(markWideTables,0);document.querySelectorAll('details.vidcard').forEach(d=>d.addEventListener('toggle',()=>{if(!d.open){const vd=d.querySelector('video');if(vd)try{vd.pause()}catch(e){}}}));
  if(v==='art'&&p&&p.pi!=null){setTimeout(()=>{
    let el=document.querySelector(`.atext [data-pi="${p.pi}"]`);
